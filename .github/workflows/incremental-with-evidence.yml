@@ -1,0 +1,128 @@
+# SAME as incremental-legacy.yml (build and release jobs unchanged apart from the release name), plus two added jobs below: zarf-evidence and zarf-verify.
+name: incremental-with-evidence
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'examples/incremental/**']
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.24"
+      - name: Build
+        run: |
+          mkdir -p dist
+          cd app && CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=${GITHUB_SHA::7}" -o ../dist/app-linux-amd64 .
+          cd ../dist && sha256sum app-linux-amd64 > checksums.txt
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dist
+          path: dist/*
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "evidence-${GITHUB_SHA::7}" dist/app-linux-amd64 dist/checksums.txt --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --prerelease --title "evidence ${GITHUB_SHA::7}" --notes "Plain pipeline output."
+
+  # ---- ADDED: everything below is the whole adoption cost ----
+  zarf-evidence:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true      # evidence must not break the existing release
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Wrap the existing output in a Zarf package and sign it
+        run: |
+          set -o pipefail
+          sha=$(sha256sum dist/app-linux-amd64 | cut -d' ' -f1)
+          sed -e "s/__VERSION__/0.0.0-${GITHUB_SHA::7}/" -e "s/__SHA256__/$sha/" examples/incremental/zarf-legacy.yaml.tmpl > zarf.yaml
+          zarf package create . --confirm 2>&1 | tee evidence.log
+          mkdir -p signed
+          zarf package sign zarf-package-*.tar.zst --keyless --confirm --output ./signed 2>&1 | tee -a evidence.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: signed-evidence
+          path: signed/*.tar.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-evidence
+          path: evidence.log
+
+  zarf-verify:
+    needs: zarf-evidence
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    permissions:
+      contents: read             # consumer view
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-evidence
+          path: in
+      - name: Verify with pinned identity
+        run: |
+          set -o pipefail
+          zarf package verify in/zarf-package-*.tar.zst \
+            --certificate-identity-regexp '^https://github.com/Jay2006sawant/zarf-release-proof/\.github/workflows/incremental-with-evidence\.yml@refs/heads/main$' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1 | tee verify-evidence.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-evidence-verify
+          path: verify-evidence.log
+
+  report:
+    needs: [build, release, zarf-evidence, zarf-verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: log-*
+          path: logs-in
+          merge-multiple: true
+        continue-on-error: true
+      - name: Commit logs
+        run: |
+          d=logs/incremental/${{ github.run_id }}; mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
+          printf 'build=%s release=%s evidence=%s verify=%s\n' "${{ needs.build.result }}" "${{ needs.release.result }}" "${{ needs.zarf-evidence.result }}" "${{ needs.zarf-verify.result }}" > "$d/job-results.txt"
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add incremental run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
