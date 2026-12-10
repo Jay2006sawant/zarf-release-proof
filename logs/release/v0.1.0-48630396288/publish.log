@@ -1,0 +1,4 @@
+[90m2026-12-10 19:38:24[0m [33mWRN[0m [1mpackage signature not verified; continuing[0m [36mreason=[0mpackage was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+[90m2026-12-10 19:38:24[0m [32mINF[0m [1mpushing package to registry[0m [36mdestination=[0mghcr.io/jay2006sawant/packages/release-proof:0.1.0 [36marchitecture=[0mamd64 [36msize=[0m19.50 MBs [36mmanifestSize=[0m4.22 KBs
+[90m2026-12-10 19:38:29[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/packages/release-proof:0.1.0 [36mcomplete=[0m100.0% [36mremaining=[0m4.22 KBs
+[90m2026-12-10 19:38:31[0m [32mINF[0m [1mcompleted package publish[0m [36mdestination=[0mghcr.io/jay2006sawant/packages/release-proof:0.1.0 [36mduration=[0m7.4s

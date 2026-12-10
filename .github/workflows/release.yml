@@ -1,0 +1,128 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions: {}
+env:
+  IDENTITY_RE: ^https://github.com/Jay2006sawant/zarf-release-proof/\.github/workflows/release\.yml@refs/tags/.*$
+  ISSUER: https://token.actions.githubusercontent.com
+
+jobs:
+  build-sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # keyless signing only; no other job gets this
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - name: Create package
+        run: zarf package create pkg --confirm 2>&1 | tee build.log
+      - name: Sign keyless
+        run: |
+          mkdir -p signed
+          zarf package sign zarf-package-*.tar.zst --keyless --confirm --output ./signed 2>&1 | tee -a build.log
+          ls -l signed
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: signed-package
+          path: signed/*.tar.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-build-sign
+          path: build.log
+
+  verify:
+    needs: build-sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read     # consumer view: no id-token, no packages, no secrets
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - name: Verify with pinned identity (expect pass)
+        run: |
+          set -o pipefail
+          zarf package verify pkg-in/zarf-package-*.tar.zst \
+            --certificate-identity-regexp "$IDENTITY_RE" \
+            --certificate-oidc-issuer "$ISSUER" 2>&1 | tee verify.log
+      - name: Verify with WRONG identity (expect fail)
+        run: |
+          zarf package verify pkg-in/zarf-package-*.tar.zst \
+            --certificate-identity-regexp '^https://github.com/someone-else/other/.*$' \
+            --certificate-oidc-issuer "$ISSUER" 2>&1 | tee -a verify.log; echo "exit=${PIPESTATUS[0]}" | tee -a verify.log
+          true
+      - name: Extract SBOM
+        run: |
+          zarf package inspect sbom pkg-in/zarf-package-*.tar.zst --output ./sbom 2>&1 | tee -a verify.log
+          find sbom -type f | tee -a verify.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-verify
+          path: verify.log
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish
+        run: |
+          zarf package publish pkg-in/zarf-package-*.tar.zst oci://ghcr.io/jay2006sawant/packages 2>&1 | tee publish.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-publish
+          path: publish.log
+
+  report:
+    needs: [build-sign, verify, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to commit logs back
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: log-*
+          path: logs-in
+          merge-multiple: true
+        continue-on-error: true
+      - name: Commit logs
+        run: |
+          d=logs/release/${{ github.ref_name }}-${{ github.run_id }}
+          mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
+          printf 'build-sign=%s verify=%s publish=%s\n' "${{ needs.build-sign.result }}" "${{ needs.verify.result }}" "${{ needs.publish.result }}" > "$d/job-results.txt"
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add release ${{ github.ref_name }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
