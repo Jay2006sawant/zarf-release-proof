@@ -9,6 +9,7 @@ permissions:
 jobs:
   part-a:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write   # only to commit result logs back to the repo
     steps:
