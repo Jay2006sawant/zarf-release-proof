@@ -14,10 +14,10 @@ row() { # title, exit, output, cmd...
   o=$(printf '%s' "$o" | sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g' | head -12 | sed 's/|/\\|/g' | tr '\n' '~' | sed 's/~/<br>/g')
   printf '| %s | %s | `%s` | %s | %s |\n' "$n" "$t" "$*" "$c" "$o" >> "$OUT"
 }
-run() { # title, cmd...
+run() { # title, cmd...  (each command is bounded by timeout)
   local t="$1"; shift
   echo "=== $t"; local o c
-  o=$("$@" 2>&1); c=$?; echo "$o"; echo "exit=$c"
+  o=$(timeout 120 "$@" 2>&1 </dev/null); c=$?; echo "$o"; echo "exit=$c"
   row "$t" "$c" "$o" "$@"
 }
 
@@ -26,8 +26,8 @@ cd "$W"
 run "create package" "$ZARF" package create "$ROOT/pkg" --confirm
 PKG=$(ls "$W"/zarf-package-*.tar.zst | head -n1); NAME=$(basename "$PKG"); echo "tarball: $NAME"
 
-# Finding from run 1: `zarf tools gen-key` prompts on a TTY and ignores COSIGN_PASSWORD, so supply a pty via script(1).
-run "generate key pair (password via pty)" bash -c "printf '%s\n%s\n' \"\$COSIGN_PASSWORD\" \"\$COSIGN_PASSWORD\" | script -qec '$ZARF tools gen-key' /dev/null"
+# Finding from run 1: `zarf tools gen-key` prompts on a TTY and ignores COSIGN_PASSWORD. Run 2 hung with script(1). Use a pty driver with a timeout.
+run "generate key pair (password via pty)" timeout 90 python3 "$ROOT/scripts/genkey.py" "$ZARF" "$COSIGN_PASSWORD"
 [ -f cosign.key ] || { echo "FATAL: no key generated, stopping"; cat "$OUT"; exit 1; }
 ls -l cosign.key cosign.pub
 
