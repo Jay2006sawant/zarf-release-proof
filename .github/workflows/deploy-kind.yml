@@ -1,0 +1,52 @@
+name: deploy-kind
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/deploy-kind.sh', '.github/workflows/deploy-kind.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - name: Tools
+        run: which zstd || sudo apt-get install -y zstd
+      - name: Run
+        run: |
+          set -o pipefail
+          ZARF=$(which zarf) OWNER=jay2006sawant REPO_ID=Jay2006sawant/zarf-release-proof TAG=0.1.0 scripts/deploy-kind.sh 2>&1 | tee deploy-kind.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-deploy-kind
+          path: deploy-kind.log
+
+  report:
+    needs: deploy
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to commit logs back
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: log-deploy-kind
+          path: logs-in
+      - name: Commit logs
+        run: |
+          d=logs/deploy-kind/${{ github.run_id }}; mkdir -p "$d"; cp -r logs-in/. "$d"/
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add kind deploy run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
