@@ -1,8 +1,40 @@
 # zarf-release-proof
 
-Hands-on testing of Zarf package signing and verification, run in public.
-Status: in progress. Results are in the Actions runs and `logs/`; failures are kept.
+Hands-on test of Zarf package signing and verification, run in public with GitHub Actions. Zarf v1.0.1.
+Every claim here comes from a committed log. Failed runs are kept.
 
-- Part A: key-based signing, tamper tests (`scripts/part-a.sh`, workflow `part-a-key-signing`)
-- Part B: keyless release on tag push (pending)
-- Part C: offline verification (pending)
+## What is here
+| Item | Where |
+|---|---|
+| Key-based signing and tamper tests | `scripts/part-a.sh`, workflow `part-a-key-signing`, `docs/RESULTS-partA.md` |
+| Keyless release on tag push (build-sign, verify, publish) | `.github/workflows/release.yml`, `logs/release/` |
+| Offline verification and failure cases | `scripts/part-c.sh`, workflow `offline-verification`, `docs/RESULTS-partC.md` |
+| Upstream candidates (none opened) | `docs/UPSTREAM-CANDIDATES.md` |
+
+## Consumer guide (commands that ran in `logs/partC/48630752967`)
+Needs the Zarf binary (v1.0.1 used).
+
+1. Pull the package:
+   `zarf package pull oci://ghcr.io/jay2006sawant/packages/release-proof:0.1.0`
+2. Verify it, pinning who signed it. Without these flags Zarf will not verify a keyless package:
+   ```
+   zarf package verify zarf-package-release-proof-amd64-0.1.0.tar.zst \
+     --certificate-identity-regexp '^https://github.com/Jay2006sawant/zarf-release-proof/\.github/workflows/release\.yml@refs/tags/.*$' \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+   ```
+   Success prints `checksum verification status=PASSED` and `signature verification status=PASSED`.
+3. Extract the SBOM: `zarf package inspect sbom <package> --output ./sbom` (file: `sbom/release-proof/images/httpd_alpine3.18.json`). This command does not verify the signature; verify first.
+4. Offline: carry the Zarf binary, the tarball and the identity values. Verification worked with no network both with the embedded trust root and with `--trusted-root trusted_root.json` made by `zarf tools trusted-root create --with-default-services`.
+
+## What the errors mean (verbatim from the logs)
+| Message | Cause |
+|---|---|
+| `expected sha256 of ... to be ..., found ...` | a file in the package was changed |
+| `invalid signature when validating ASN.1 encoded signature` | `zarf.yaml` was changed after signing |
+| `neither bundle nor legacy signature exists` | `zarf.bundle.sig` is missing |
+| `no matching CertificateIdentity found` | signed by a different identity than you pinned |
+| `provide --certificate-identity + --certificate-oidc-issuer` | you gave no identity flags for a keyless package |
+| `unsupported TrustedRoot media type` | the trust root file is not a valid trusted root |
+
+## Limits
+Not tested: deploying to a cluster, `zarf init`, multi-arch, image digests. The test package uses a tag (`httpd:alpine3.18`), not a digest.
