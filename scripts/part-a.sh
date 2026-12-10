@@ -11,7 +11,7 @@ printf '| # | Test | Command | Exit | Output (first 12 lines) |\n|---|---|---|--
 n=0
 row() { # title, exit, output, cmd...
   n=$((n+1)); local t="$1" c="$2" o="$3"; shift 3
-  o=$(printf '%s' "$o" | head -12 | sed 's/|/\\|/g' | tr '\n' '~' | sed 's/~/<br>/g')
+  o=$(printf '%s' "$o" | sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g' | head -12 | sed 's/|/\\|/g' | tr '\n' '~' | sed 's/~/<br>/g')
   printf '| %s | %s | `%s` | %s | %s |\n' "$n" "$t" "$*" "$c" "$o" >> "$OUT"
 }
 run() { # title, cmd...
@@ -26,7 +26,9 @@ cd "$W"
 run "create package" "$ZARF" package create "$ROOT/pkg" --confirm
 PKG=$(ls "$W"/zarf-package-*.tar.zst | head -n1); NAME=$(basename "$PKG"); echo "tarball: $NAME"
 
-run "generate key pair" "$ZARF" tools gen-key
+# Finding from run 1: `zarf tools gen-key` prompts on a TTY and ignores COSIGN_PASSWORD, so supply a pty via script(1).
+run "generate key pair (password via pty)" bash -c "printf '%s\n%s\n' \"\$COSIGN_PASSWORD\" \"\$COSIGN_PASSWORD\" | script -qec '$ZARF tools gen-key' /dev/null"
+[ -f cosign.key ] || { echo "FATAL: no key generated, stopping"; cat "$OUT"; exit 1; }
 ls -l cosign.key cosign.pub
 
 run "sign with key" "$ZARF" package sign "$PKG" --signing-key ./cosign.key --output ./signed --confirm
