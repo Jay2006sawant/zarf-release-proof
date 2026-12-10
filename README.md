@@ -10,6 +10,8 @@ Every claim here comes from a committed log. Failed runs are kept.
 | Keyless release on tag push (build-sign, verify, publish) | `.github/workflows/release.yml`, `logs/release/` |
 | Offline verification and failure cases | `scripts/part-c.sh`, workflow `offline-verification`, `docs/RESULTS-partC.md` |
 | Upstream candidates (none opened) | `docs/UPSTREAM-CANDIDATES.md` |
+| Deploy to kind with verification | `scripts/deploy-kind.sh`, `docs/RESULTS-kind-and-incremental.md` |
+| Plain pipeline vs. pipeline with evidence added | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
 
 ## Consumer guide (commands that ran in `logs/partC/48630752967`)
 Needs the Zarf binary (v1.0.1 used).
@@ -37,4 +39,4 @@ Needs the Zarf binary (v1.0.1 used).
 | `unsupported TrustedRoot media type` | the trust root file is not a valid trusted root |
 
 ## Limits
-Not tested: deploying to a cluster, `zarf init`, multi-arch, image digests. The test package uses a tag (`httpd:alpine3.18`), not a digest.
+Not tested: multi-arch, image digests, a cluster with no network. The test package uses a tag (`httpd:alpine3.18`), not a digest.

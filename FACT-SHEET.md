@@ -10,6 +10,9 @@ Repo: https://github.com/Jay2006sawant/zarf-release-proof
 | Part A, pty driver v2 | 48629364946 | passed, 10 tests logged |
 | Release v0.1.0 (keyless) | 48630396288 | build-sign, verify, publish all passed |
 | Part C offline | 48630752967 | passed; 6 failure cases failed as expected |
+| Kind deploy, first try | 48634216498 | failed: init package not found; `--verify always` syntax |
+| Kind deploy | 48634514980 | passed; tampered package refused, good package deployed |
+| Incremental (plain vs. evidence) | 48635440129 | all jobs passed |
 
 Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA.md`, `docs/RESULTS-partC.md`.
 
@@ -20,8 +23,12 @@ Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA
 - `pull`, `publish` and `inspect sbom` continue with a warning when the signature is not verified.
 - A tampered file fails the checksum check before the signature check; a tampered `zarf.yaml` fails the signature check.
 
+- `--verify always` with a space fails; the flag needs `--verify=always`.
+- A tampered package was refused by `zarf package deploy --verify=always` before anything reached the kind cluster.
+- Adding evidence to a plain pipeline took three added jobs and left the build and release jobs unchanged.
+
 ## Not verified / open
-- Cluster deploy, `zarf init` offline, multi-arch, image by digest.
+- Deploy with no network, multi-arch, image by digest.
 - Whether the Rekor transparency log is consulted during offline verification (not tested).
 - Whether the ghcr package is public (the pull in Part C used no registry login).
 - Whether Zarf consumes in-toto or SLSA provenance (unknown).
