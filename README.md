@@ -9,7 +9,6 @@ Every claim here comes from a committed log. Failed runs are kept.
 | Key-based signing and tamper tests | `scripts/part-a.sh`, workflow `part-a-key-signing`, `docs/RESULTS-partA.md` |
 | Keyless release on tag push (build-sign, verify, publish) | `.github/workflows/release.yml`, `logs/release/` |
 | Offline verification and failure cases | `scripts/part-c.sh`, workflow `offline-verification`, `docs/RESULTS-partC.md` |
-| GUAC release workflow read (read-only) | `docs/GUAC-RELEASE-READ.md` |
 | Upstream candidates (none opened) | `docs/UPSTREAM-CANDIDATES.md` |
 
 ## Consumer guide (commands that ran in `logs/partC/48630752967`)

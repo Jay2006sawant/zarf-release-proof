@@ -19,7 +19,6 @@ Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA
 - Verifying with the identity flags works offline, with the embedded trust root and with a created `trusted_root.json`.
 - `pull`, `publish` and `inspect sbom` continue with a warning when the signature is not verified.
 - A tampered file fails the checksum check before the signature check; a tampered `zarf.yaml` fails the signature check.
-- GUAC's workflow config produces checksums, cosign bundle, SBOMs, image signatures and SLSA provenance, but no Zarf package. See `docs/GUAC-RELEASE-READ.md`.
 
 ## Not verified / open
 - Cluster deploy, `zarf init` offline, multi-arch, image by digest.
