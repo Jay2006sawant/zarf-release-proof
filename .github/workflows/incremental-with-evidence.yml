@@ -102,8 +102,37 @@ jobs:
           name: log-evidence-verify
           path: verify-evidence.log
 
+  zarf-publish:
+    needs: zarf-verify
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-evidence
+          path: in
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish so a consumer can find it
+        run: zarf package publish in/zarf-package-*.tar.zst oci://ghcr.io/jay2006sawant/packages 2>&1 | tee publish-evidence.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-evidence-publish
+          path: publish-evidence.log
+
   report:
-    needs: [build, release, zarf-evidence, zarf-verify]
+    needs: [build, release, zarf-evidence, zarf-verify, zarf-publish]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -122,7 +151,7 @@ jobs:
       - name: Commit logs
         run: |
           d=logs/incremental/${{ github.run_id }}; mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
-          printf 'build=%s release=%s evidence=%s verify=%s\n' "${{ needs.build.result }}" "${{ needs.release.result }}" "${{ needs.zarf-evidence.result }}" "${{ needs.zarf-verify.result }}" > "$d/job-results.txt"
+          printf 'build=%s release=%s evidence=%s verify=%s publish=%s\n' "${{ needs.build.result }}" "${{ needs.release.result }}" "${{ needs.zarf-evidence.result }}" "${{ needs.zarf-verify.result }}" "${{ needs.zarf-publish.result }}" > "$d/job-results.txt"
           git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
           git add logs; git commit -s -m "Add incremental run ${{ github.run_id }} logs" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
