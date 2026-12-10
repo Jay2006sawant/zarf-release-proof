@@ -1,0 +1,62 @@
+--- tools
+/usr/local/bin/kind
+/usr/bin/kubectl
+/usr/bin/docker
+kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.3
+=== create kind cluster
+Creating cluster "proof" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-proof"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-proof
+
+Have a nice day! 👋
+exit=0
+=== cluster nodes
+NAME                  STATUS     ROLES           AGE   VERSION
+proof-control-plane   NotReady   control-plane   4s    v1.37.0
+exit=0
+=== zarf init (online, default init package)
+2026-12-10 19:57:57 ERR this command requires a zarf-init package, but one was not found on the local system. Re-run the last command again without '--confirm' to download the package
+exit=1
+=== pull package from ghcr
+2026-12-10 19:57:58 INF pulling package name=ghcr.io/jay2006sawant/packages/release-proof:0.1.0 size=19.49 MBs
+2026-12-10 19:58:00 INF finished pulling package layers duration=1.2s
+2026-12-10 19:58:00 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-10 19:58:00 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-k/zarf-package-release-proof-amd64-0.1.0.tar.zst
+2026-12-10 19:58:00 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-k/zarf-package-release-proof-amd64-0.1.0.tar.zst
+exit=0
+=== deploy TAMPERED package with --verify always (expect refusal)
+2026-12-10 19:58:00 ERR accepts at most 1 arg(s), received 2
+exit=1
+=== namespace httpd must not exist yet
+Error from server (NotFound): namespaces "httpd" not found
+exit=1
+=== deploy GOOD package with --verify always
+2026-12-10 19:58:00 ERR accepts at most 1 arg(s), received 2
+exit=1
+=== wait for pods
+error: no matching resources found
+exit=1
+=== pods
+No resources found in httpd namespace.
+exit=0
+=== zarf package list
+2026-12-10 19:58:00 INF waiting for cluster connection
+
+     Package | Namespace Override | Version | Connectivity | Components
+
+exit=0
