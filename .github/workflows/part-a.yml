@@ -9,6 +9,8 @@ permissions:
 jobs:
   part-a:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only to commit result logs back to the repo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
@@ -34,3 +36,14 @@ jobs:
             part-a.log
             work/partA-results.md
             work/zarf-version.txt
+      - name: Commit results to logs/
+        if: always()
+        run: |
+          mkdir -p logs/partA
+          cp part-a.log logs/partA/run-${{ github.run_id }}.log || true
+          cp work/partA-results.md logs/partA/results-${{ github.run_id }}.md || true
+          git config user.name "Jay2006sawant"
+          git config user.email "jay242902@gmail.com"
+          git add logs
+          git commit -s -m "Add Part A run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
