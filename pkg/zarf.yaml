@@ -1,0 +1,15 @@
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: release-proof
+  version: 0.1.0
+
+components:
+  - name: httpd-local
+    manifests:
+      - name: simple-httpd-deployment
+        namespace: httpd
+        files:
+          - httpd-deployment.yaml
+    images:
+      - name: httpd:alpine3.18

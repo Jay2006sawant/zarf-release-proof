@@ -1,0 +1,7 @@
+cosign.key
+*.key
+signed/
+sbom/
+kit/
+work/
+*.tar.zst
