@@ -1,0 +1,15 @@
+# Wraps the outputs of the legacy pipeline (a binary) in a Zarf package.
+# CI replaces __VERSION__ and __SHA256__. Checked against the v1beta1 schema.
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: release-lab-binary
+  version: __VERSION__
+
+components:
+  - name: release-lab-binary
+    files:
+      - source: dist/app-linux-amd64
+        destination: /opt/release-lab/app
+        checksum: sha256:__SHA256__
+        executable: true
