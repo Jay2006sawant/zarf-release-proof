@@ -2,7 +2,7 @@ name: part-a-key-signing
 on:
   push:
     branches: [main]
-    paths: ['scripts/part-a.sh', 'pkg/**', '.github/workflows/part-a.yml']
+    paths: ['scripts/**', 'pkg/**', '.github/workflows/part-a.yml']
   workflow_dispatch:
 permissions:
   contents: read
