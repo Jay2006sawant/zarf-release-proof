@@ -67,3 +67,18 @@ step "create arm64" "$ZARF" package create pkg-a --confirm -a arm64 --output out
 ls -l out-arm 2>/dev/null
 ARM=$(ls out-arm/*.tar.zst 2>/dev/null | head -n1)
 if [ -n "${ARM:-}" ]; then mkdir y && zstd -d -c "$ARM" | tar -xf - -C y && jq -c '.manifests[] | {digest, annotations, platform}' y/images/index.json 2>&1 | head -10; step "inspect images (arm64)" "$ZARF" package inspect images "$ARM"; fi
+
+echo; echo "##### 5. pin a single platform: the per-platform manifest digest instead of the index digest"
+# Finding from run 48770085317: pinning the index (manifest list) digest packaged all 7 platforms (124 MB, 7 SBOMs).
+AMD=$(jq -r '.manifests[] | select(.platform.architecture=="amd64") | .digest' x/images/index.json | head -n1)
+ARM64=$(jq -r '.manifests[] | select(.platform.architecture=="arm64") | .digest' x/images/index.json | head -n1)
+echo "amd64 manifest digest: $AMD"; echo "arm64 manifest digest: $ARM64"
+ls -l out-a/*.tar.zst
+mkp pkg-p "httpd:alpine3.18@$AMD"
+step "create with the amd64 manifest digest" "$ZARF" package create pkg-p --confirm --output out-p
+ls -l out-p/*.tar.zst; PTAR=$(ls out-p/*.tar.zst | head -n1)
+step "inspect images (amd64 manifest digest)" "$ZARF" package inspect images "$PTAR"
+rm -rf z && mkdir z && zstd -d -c "$PTAR" | tar -xf - -C z && jq -c '.manifests[] | {digest, platform}' z/images/index.json | head
+mkp pkg-q "httpd:alpine3.18@$ARM64"
+step "create amd64-labelled package with the arm64 manifest digest" "$ZARF" package create pkg-q --confirm --output out-q
+ls -l out-q/*.tar.zst 2>/dev/null
