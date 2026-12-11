@@ -13,6 +13,7 @@ Repo: https://github.com/Jay2006sawant/zarf-release-proof
 | Kind deploy, first try | 48634216498 | failed: init package not found; `--verify always` syntax |
 | Kind deploy | 48634514980 | passed; tampered package refused, good package deployed |
 | Incremental (plain vs. evidence) | 48635440129 | all jobs passed |
+| Zarf v1.1.0 re-run and init package check | 48767620070 | same results; docs identity fails on the default init package, another identity passes |
 
 Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA.md`, `docs/RESULTS-partC.md`.
 
@@ -26,6 +27,8 @@ Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA
 - `--verify always` with a space fails; the flag needs `--verify=always`.
 - A tampered package was refused by `zarf package deploy --verify=always` before anything reached the kind cluster.
 - Adding evidence to a plain pipeline took three added jobs and left the build and release jobs unchanged.
+
+- On v1.1.0 the default init package is signed by `publish-v1beta1-init-package.yml`, not the `release.yml` identity in the docs (already reported upstream as #5743; I reproduced it).
 
 ## Not verified / open
 - Deploy with no network, multi-arch, image by digest.
