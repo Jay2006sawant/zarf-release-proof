@@ -1,0 +1,22 @@
+v1.0.1
+=== create package
+[90m2026-12-11 10:51:30[0m [32mINF[0m [1massembling package[0m [36mpath=[0m/home/runner/work/zarf-release-proof/zarf-release-proof/pkg
+[90m2026-12-11 10:51:30[0m [32mINF[0m [1mfetching info for images[0m [36mcount=[0m1 [36mdestination=[0m/tmp/zarf-1781341916/images
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1mpulling images[0m [36mcount=[0m1
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1msaving image[0m [36mname=[0mdocker.io/library/httpd:alpine3.18 [36msize=[0m18.28 MBs [36mcount=[0m1/1
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1mdone pulling images[0m [36mcount=[0m1 [36mduration=[0m1s
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1mcomposed components successfully[0m
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1mgenerating SBOM[0m
+[90m2026-12-11 10:51:31[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mhttpd:alpine3.18 [36mcount=[0m1/1
+[90m2026-12-11 10:51:33[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0mzarf-package-release-proof-amd64-0.1.0.tar.zst
+exit=0
+tarball: zarf-package-release-proof-amd64-0.1.0.tar.zst
+=== generate key pair (password via pty)
+[0;1;92m? [0m[0;1;99mPrivate key password (empty for no password):  [0m[?25l7[999;999f[6n8[?25h[6n
+genkey.py: timed out after 60s
+exit=124
+FATAL: no key generated, stopping
+| # | Test | Command | Exit | Output (first 12 lines) |
+|---|---|---|---|---|
+| 1 | create package | `/home/runner/.zarf-cache/zarf package create /home/runner/work/zarf-release-proof/zarf-release-proof/pkg --confirm` | 0 | 2026-12-11 10:51:30 INF assembling package path=/home/runner/work/zarf-release-proof/zarf-release-proof/pkg<br>2026-12-11 10:51:30 INF fetching info for images count=1 destination=/tmp/zarf-1781341916/images<br>2026-12-11 10:51:31 INF pulling images count=1<br>2026-12-11 10:51:31 INF saving image name=docker.io/library/httpd:alpine3.18 size=18.28 MBs count=1/1<br>2026-12-11 10:51:31 INF done pulling images count=1 duration=1s<br>2026-12-11 10:51:31 INF composed components successfully<br>2026-12-11 10:51:31 INF generating SBOM<br>2026-12-11 10:51:31 INF creating image SBOM reference=httpd:alpine3.18 count=1/1<br>2026-12-11 10:51:33 INF writing package to disk path=zarf-package-release-proof-amd64-0.1.0.tar.zst |
+| 2 | generate key pair (password via pty) | `timeout 90 python3 /home/runner/work/zarf-release-proof/zarf-release-proof/scripts/genkey.py /home/runner/.zarf-cache/zarf throwaway-test-password` | 124 | ? Private key password (empty for no password):  78<br>genkey.py: timed out after 60s |
