@@ -5,3 +5,4 @@ sbom/
 kit/
 work/
 *.tar.zst
+__pycache__/

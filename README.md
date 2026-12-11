@@ -1,46 +1,78 @@
 # zarf-release-proof
 
-Hands-on test of Zarf package signing and verification, run in public with GitHub Actions. Zarf v1.0.1.
-Every claim here comes from a committed log. Failed runs are kept.
+I used [Zarf](https://github.com/zarf-dev/zarf) the way a package consumer would and tested what its signing and verification do when things go right and when they go wrong. Everything runs on GitHub Actions, and each result below links to a committed log.
 
-## What is here
-| Item | Where |
-|---|---|
-| Key-based signing and tamper tests | `scripts/part-a.sh`, workflow `part-a-key-signing`, `docs/RESULTS-partA.md` |
-| Keyless release on tag push (build-sign, verify, publish) | `.github/workflows/release.yml`, `logs/release/` |
-| Offline verification and failure cases | `scripts/part-c.sh`, workflow `offline-verification`, `docs/RESULTS-partC.md` |
-| Upstream candidates (none opened) | `docs/UPSTREAM-CANDIDATES.md` |
-| Deploy to kind with verification | `scripts/deploy-kind.sh`, `docs/RESULTS-kind-and-incremental.md` |
-| Air-gap deploy with the network cut | `scripts/airgap-kind.sh`, `docs/RESULTS-airgap.md` |
-| Evidence as `attachments:`, digest pinning | `scripts/evidence-test.sh`, `docs/RESULTS-evidence.md` |
-| Build provenance next to Zarf signing | `scripts/provenance-test.sh`, `docs/RESULTS-provenance.md` |
-| Zarf v1.1.0 re-run and init package check | `scripts/compat.sh`, `docs/RESULTS-v1.1.0.md` |
-| Plain pipeline vs. pipeline with evidence added | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
+Zarf versions used: v1.0.1 for the first tests, v1.1.0 for the later ones. The version for each test is in its results file.
 
-## Consumer guide (commands that ran in `logs/partC/48630752967`)
-Needs the Zarf binary (v1.0.1 used).
+Some runs failed while I was building the tests. The logs for the main failures are kept and explained in the results files. A few repeat runs of the same test were removed from the history.
+
+## What I tested
+
+| Question | Answer in short | Details |
+|---|---|---|
+| Does Zarf catch a changed or unsigned package? | Yes. A changed file, a changed `zarf.yaml` and a missing signature each fail with a different message. | `docs/RESULTS-partA.md`, `scripts/part-a.sh` |
+| Can a release workflow sign keyless with a small trust surface? | Yes. Only the signing job gets the identity token. Verify and publish jobs are read-only. | `.github/workflows/release.yml`, `logs/release/` |
+| Can a consumer verify with no network? | Yes, with Zarf's built-in trust root or a trust root file made with `zarf tools trusted-root create`. | `docs/RESULTS-partC.md`, `scripts/part-c.sh` |
+| Does a tampered package stop before it reaches a cluster? | Yes. `zarf package deploy --verify=always` refuses it. A good package deploys. | `docs/RESULTS-kind-and-incremental.md`, `scripts/deploy-kind.sh` |
+| Does the whole flow work with the network cut? | Yes, on an approximation (see limits). | `docs/RESULTS-airgap.md`, `scripts/airgap-kind.sh` |
+| Does it behave the same on Zarf v1.1.0? | Yes for signing. The v1beta1 init package is signed by a different workflow than the one in Zarf's docs. | `docs/RESULTS-v1.1.0.md`, `scripts/compat.sh` |
+| Is evidence carried in the package protected? | Yes. A file under `attachments:` is covered by the signature. | `docs/RESULTS-evidence.md`, `scripts/evidence-test.sh` |
+| What does pinning an image by digest do? | An index digest packages all 7 platforms (124 MB). A per-platform digest gives 18 MB. A digest for the wrong architecture was accepted without a warning. | `docs/RESULTS-evidence.md` |
+| Does Zarf use GitHub build provenance? | No. `gh attestation verify` works on the package, but Zarf does not read it. They are two separate checks. | `docs/RESULTS-provenance.md`, `scripts/provenance-test.sh` |
+| Can evidence be added to an existing pipeline step by step? | Yes. The same pipeline is built plain and with evidence steps added. | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
+
+## Consumer guide
+
+These commands ran in `logs/partC/48630752967`. You need the Zarf binary.
 
 1. Pull the package:
-   `zarf package pull oci://ghcr.io/jay2006sawant/packages/release-proof:0.1.0`
-2. Verify it, pinning who signed it. Without these flags Zarf will not verify a keyless package:
+   ```
+   zarf package pull oci://ghcr.io/jay2006sawant/packages/release-proof:0.1.0
+   ```
+2. Verify it. Name who signed it. Without these flags Zarf will not verify a keyless package:
    ```
    zarf package verify zarf-package-release-proof-amd64-0.1.0.tar.zst \
      --certificate-identity-regexp '^https://github.com/Jay2006sawant/zarf-release-proof/\.github/workflows/release\.yml@refs/tags/.*$' \
      --certificate-oidc-issuer https://token.actions.githubusercontent.com
    ```
    Success prints `checksum verification status=PASSED` and `signature verification status=PASSED`.
-3. Extract the SBOM: `zarf package inspect sbom <package> --output ./sbom` (file: `sbom/release-proof/images/httpd_alpine3.18.json`). This command does not verify the signature; verify first.
-4. Offline: carry the Zarf binary, the tarball and the identity values. Verification worked with no network both with the embedded trust root and with `--trusted-root trusted_root.json` made by `zarf tools trusted-root create --with-default-services`.
+3. Deploy only after verifying. Write the flag as `--verify=always`; with a space Zarf reads `always` as an extra argument.
+4. Extract the SBOM with `zarf package inspect sbom <package> --output ./sbom`. This command does not verify the signature. Verify first.
+5. Offline: carry the Zarf binary, the package file and the identity values. Verification worked with no network.
 
-## What the errors mean (verbatim from the logs)
+Note: `package pull`, `package publish` and `package inspect sbom` print `package signature not verified; continuing` when you give them no verification details. They do not stop.
+
+## What the errors mean
+
+These messages are copied from the logs.
+
 | Message | Cause |
 |---|---|
 | `expected sha256 of ... to be ..., found ...` | a file in the package was changed |
 | `invalid signature when validating ASN.1 encoded signature` | `zarf.yaml` was changed after signing |
 | `neither bundle nor legacy signature exists` | `zarf.bundle.sig` is missing |
-| `no matching CertificateIdentity found` | signed by a different identity than you pinned |
+| `no matching CertificateIdentity found` | signed by a different identity than the one you pinned |
 | `provide --certificate-identity + --certificate-oidc-issuer` | you gave no identity flags for a keyless package |
 | `unsupported TrustedRoot media type` | the trust root file is not a valid trusted root |
+| `package is not signed` | you gave a key for a package that has no signature |
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `pkg/`, `pkg-evidence/` | demo Zarf packages |
+| `app/` | small Go service used as the thing being released (has tests) |
+| `scripts/` | the test scripts the workflows run |
+| `.github/workflows/` | one workflow per test, actions pinned to full commit hashes |
+| `docs/` | one results file per test |
+| `logs/` | logs committed by the workflows after each run |
+| `examples/incremental/` | the legacy pipeline example |
+| `FACT-SHEET.md`, `notes.md` | short fact list and working notes |
 
 ## Limits
-Not tested: multi-arch, image digests. The air-gap test blocks one user and the kind network on a shared runner, not a separate machine. The test package uses a tag (`httpd:alpine3.18`), not a digest.
+
+- The air-gap test blocks one Linux user and the kind network on a shared GitHub runner. It is not a separate machine.
+- Digest and attachment results come from one image on one runner. I do not claim they hold for every package.
+- I did not test multi-component packages beyond the small demos here, or custom registries other than ghcr.
+- Zarf's own behaviour may change in later releases. Check the version in each results file.
+- I have not opened issues or pull requests on Zarf. `docs/UPSTREAM-CANDIDATES.md` is a list of ideas only.
