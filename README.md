@@ -13,6 +13,7 @@ Every claim here comes from a committed log. Failed runs are kept.
 | Deploy to kind with verification | `scripts/deploy-kind.sh`, `docs/RESULTS-kind-and-incremental.md` |
 | Air-gap deploy with the network cut | `scripts/airgap-kind.sh`, `docs/RESULTS-airgap.md` |
 | Evidence as `attachments:`, digest pinning | `scripts/evidence-test.sh`, `docs/RESULTS-evidence.md` |
+| Build provenance next to Zarf signing | `scripts/provenance-test.sh`, `docs/RESULTS-provenance.md` |
 | Zarf v1.1.0 re-run and init package check | `scripts/compat.sh`, `docs/RESULTS-v1.1.0.md` |
 | Plain pipeline vs. pipeline with evidence added | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
 
