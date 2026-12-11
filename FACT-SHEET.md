@@ -14,6 +14,8 @@ Repo: https://github.com/Jay2006sawant/zarf-release-proof
 | Kind deploy | 48634514980 | passed; tampered package refused, good package deployed |
 | Incremental (plain vs. evidence) | 48635440129 | all jobs passed |
 | Zarf v1.1.0 re-run and init package check | 48767620070 | same results; docs identity fails on the default init package, another identity passes |
+| Air-gap deploy, attempts 1 and 2 | 48768033955, 48768360543 | my script bug; Zarf panic from a leaked environment |
+| Air-gap deploy on kind | 48768715947 | passed: verify, init and deploy with the Zarf user's network cut; tampered package refused |
 
 Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA.md`, `docs/RESULTS-partC.md`.
 
@@ -30,8 +32,10 @@ Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA
 
 - On v1.1.0 the default init package is signed by `publish-v1beta1-init-package.yml`, not the `release.yml` identity in the docs (already reported upstream as #5743; I reproduced it).
 
+- With the Zarf user's network blocked, `zarf init` from a local init package and a deploy of the signed package both worked with `--verify=always`.
+
 ## Not verified / open
-- Deploy with no network, multi-arch, image by digest.
+- Multi-arch, image by digest, `--trusted-root` in the air-gap run.
 - Whether the Rekor transparency log is consulted during offline verification (not tested).
 - Whether the ghcr package is public (the pull in Part C used no registry login).
 - Whether Zarf consumes in-toto or SLSA provenance (unknown).
