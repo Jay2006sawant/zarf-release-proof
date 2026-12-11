@@ -11,6 +11,8 @@ Every claim here comes from a committed log. Failed runs are kept.
 | Offline verification and failure cases | `scripts/part-c.sh`, workflow `offline-verification`, `docs/RESULTS-partC.md` |
 | Upstream candidates (none opened) | `docs/UPSTREAM-CANDIDATES.md` |
 | Deploy to kind with verification | `scripts/deploy-kind.sh`, `docs/RESULTS-kind-and-incremental.md` |
+| Air-gap deploy with the network cut | `scripts/airgap-kind.sh`, `docs/RESULTS-airgap.md` |
+| Zarf v1.1.0 re-run and init package check | `scripts/compat.sh`, `docs/RESULTS-v1.1.0.md` |
 | Plain pipeline vs. pipeline with evidence added | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
 
 ## Consumer guide (commands that ran in `logs/partC/48630752967`)
@@ -39,4 +41,4 @@ Needs the Zarf binary (v1.0.1 used).
 | `unsupported TrustedRoot media type` | the trust root file is not a valid trusted root |
 
 ## Limits
-Not tested: multi-arch, image digests, a cluster with no network. The test package uses a tag (`httpd:alpine3.18`), not a digest.
+Not tested: multi-arch, image digests. The air-gap test blocks one user and the kind network on a shared runner, not a separate machine. The test package uses a tag (`httpd:alpine3.18`), not a digest.
