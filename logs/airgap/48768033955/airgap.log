@@ -1,0 +1,83 @@
+##### PHASE 1: online preparation
+v1.1.0
+=== download init package
+2026-12-11 10:54:10 INF pulling package name=ghcr.io/zarf-dev/packages/v1beta1/init:v1.1.0 size=421.06 MBs
+2026-12-11 10:54:14 INF finished pulling package layers duration=3.9s
+2026-12-11 10:54:14 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:54:14 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-init-amd64-v1.1.0.tar.zst
+2026-12-11 10:54:16 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-init-amd64-v1.1.0.tar.zst
+exit=0
+=== pull our package
+2026-12-11 10:54:18 INF pulling package name=ghcr.io/jay2006sawant/packages/release-proof:0.1.0 size=19.49 MBs
+2026-12-11 10:54:18 INF finished pulling package layers duration=800ms
+2026-12-11 10:54:18 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:54:18 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-package-release-proof-amd64-0.1.0.tar.zst
+2026-12-11 10:54:18 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-package-release-proof-amd64-0.1.0.tar.zst
+exit=0
+init=zarf-init-amd64-v1.1.0.tar.zst pkg=zarf-package-release-proof-amd64-0.1.0.tar.zst
+=== create kind cluster
+Creating cluster "airgap" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-airgap"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-airgap --kubeconfig /home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kubeconfig
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+exit=0
+
+##### PHASE 2: cut the network
+kind subnet: 172.18.0.0/16
+-P OUTPUT ACCEPT
+-A OUTPUT ! -o lo -m owner --uid-owner 1002 -j DROP
+-N DOCKER-USER
+-A DOCKER-USER -s 172.18.0.0/16 ! -d 172.18.0.0/16 -j DROP
+=== PROOF: zarf user cannot reach ghcr.io
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== PROOF: zarf user cannot reach 1.1.1.1
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== PROOF: kind node cannot reach the internet
+BLOCKED
+exit=0
+=== PROOF: zarf user still reaches the cluster API
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+
+##### PHASE 3: no network, local files only
+=== verify init package (identity pinned, embedded trust root)
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== zarf init from local file, --verify=always
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== deploy TAMPERED package (expect refusal)
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== namespace httpd must not exist
+Error from server (NotFound): namespaces "httpd" not found
+exit=1
+=== deploy GOOD package, --verify=always
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
+=== wait for pods
+error: no matching resources found
+exit=1
+=== pods
+No resources found in httpd namespace.
+exit=0
+=== zarf package list
+timeout: failed to execute process: No such file or directory (os error 2)
+exit=127
