@@ -1,0 +1,77 @@
+name: provenance-test
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/provenance-test.sh', '.github/workflows/provenance.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build-attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.1.0
+      - name: Build package
+        run: zarf package create pkg --confirm -o out
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*.tar.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pkg
+          path: out/*.tar.zst
+  verify:
+    needs: build-attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pkg
+          path: dl
+      - name: Run
+        run: |
+          set -o pipefail
+          scripts/provenance-test.sh dl/$(ls dl | head -1) ${{ github.repository }} 2>&1 | tee provenance.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-provenance
+          path: provenance.log
+  report:
+    needs: verify
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: log-provenance
+          path: logs-in
+      - name: Commit logs
+        run: |
+          d=logs/provenance/${{ github.run_id }}; mkdir -p "$d"; cp -r logs-in/. "$d"/
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add provenance run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
