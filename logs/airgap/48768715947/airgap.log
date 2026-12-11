@@ -1,0 +1,160 @@
+##### PHASE 1: online preparation
+v1.1.0
+=== download init package
+2026-12-11 10:59:16 INF pulling package name=ghcr.io/zarf-dev/packages/v1beta1/init:v1.1.0 size=421.06 MBs
+2026-12-11 10:59:17 INF finished pulling package layers duration=1.8s
+2026-12-11 10:59:18 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:59:18 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-init-amd64-v1.1.0.tar.zst
+2026-12-11 10:59:18 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-init-amd64-v1.1.0.tar.zst
+exit=0
+=== pull our package
+2026-12-11 10:59:20 INF pulling package name=ghcr.io/jay2006sawant/packages/release-proof:0.1.0 size=19.49 MBs
+2026-12-11 10:59:20 INF finished pulling package layers duration=300ms
+2026-12-11 10:59:20 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:59:20 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-package-release-proof-amd64-0.1.0.tar.zst
+2026-12-11 10:59:20 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kit/zarf-package-release-proof-amd64-0.1.0.tar.zst
+exit=0
+init=zarf-init-amd64-v1.1.0.tar.zst pkg=zarf-package-release-proof-amd64-0.1.0.tar.zst
+=== create kind cluster
+Creating cluster "airgap" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-airgap"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-airgap --kubeconfig /home/runner/work/zarf-release-proof/zarf-release-proof/work-air/kubeconfig
+
+Thanks for using kind! 😊
+exit=0
+
+##### PHASE 2: cut the network
+kind subnet: 172.18.0.0/16
+-P OUTPUT ACCEPT
+-A OUTPUT ! -o lo -m owner --uid-owner 1002 -j DROP
+-N DOCKER-USER
+-A DOCKER-USER -s 172.18.0.0/16 ! -d 172.18.0.0/16 -j DROP
+=== PROOF: zarf user cannot reach ghcr.io
+curl: (28) Connection timed out after 8001 milliseconds
+000
+exit=28
+=== PROOF: zarf user cannot reach 1.1.1.1
+curl: (28) Connection timed out after 8002 milliseconds
+000
+exit=28
+=== PROOF: kind node cannot reach the internet
+BLOCKED
+exit=0
+=== PROOF: zarf user still reaches the cluster API
+NAME                   STATUS   ROLES           AGE   VERSION
+airgap-control-plane   Ready    control-plane   67s   v1.37.0
+exit=0
+
+##### PHASE 3: no network, local files only
+=== verify init package (identity pinned, embedded trust root)
+2026-12-11 11:00:55 INF verifying package source=./zarf-init-amd64-v1.1.0.tar.zst
+Verified OK
+2026-12-11 11:00:56 INF checksum verification status=PASSED
+2026-12-11 11:00:56 INF signature verification status=PASSED
+2026-12-11 11:00:56 INF verification complete status=SUCCESS
+exit=0
+=== zarf init from local file, --verify=always
+  files:
+  - k3s/k3s-values.yaml
+  - registry/registry-values.yaml
+  - agent/agent-values.yaml
+  - git-server/git-server-values.yaml
+attachments:
+  migration: MIGRATION.md
+  zarf.cli.openvex.json: ../../../.vex/zarf.cli.openvex.json
+2026-12-11 11:00:57 INF documentation available for this package - use 'zarf package inspect documentation' to view
+2026-12-11 11:00:57 INF starting deploy package=init
+2026-12-11 11:00:57 INF deploying component name=zarf-injector
+2026-12-11 11:00:57 INF copying files count=1
+2026-12-11 11:00:57 INF loading file name={{ .Runtime.TempDir }}/zarf-injector
+2026-12-11 11:00:57 INF waiting for cluster connection
+2026-12-11 11:01:01 INF creating Zarf injector resources
+2026-12-11 11:01:01 INF adding archived binary configmaps of registry image to the cluster
+2026-12-11 11:01:15 INF deploying component name=zarf-seed-registry
+2026-12-11 11:01:15 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-11 11:01:15 INF performing Helm install chart=docker-registry
+2026-12-11 11:01:22 INF running health checks chart=docker-registry
+2026-12-11 11:01:29 INF deploying component name=zarf-registry
+2026-12-11 11:01:29 INF pushing image name=docker.io/library/registry:3.1.2 count=1/2
+2026-12-11 11:01:30 INF pushing image name=docker.io/alpine/socat:1.8.1.3 count=2/2
+2026-12-11 11:01:31 INF done pushing images count=2 duration=2.1s
+2026-12-11 11:01:31 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-11 11:01:31 INF performing Helm upgrade chart=docker-registry
+2026-12-11 11:01:34 INF running health checks chart=docker-registry
+2026-12-11 11:01:38 INF processing Helm chart name=raw-init-zarf-registry-registry-connect source=Zarf-generated
+2026-12-11 11:01:38 INF performing Helm install chart=raw-init-zarf-registry-registry-connect
+2026-12-11 11:01:38 INF running health checks chart=raw-init-zarf-registry-registry-connect
+2026-12-11 11:01:38 INF processing Helm chart name=raw-init-zarf-registry-kep-1755-registry-annotation source=Zarf-generated
+2026-12-11 11:01:38 INF performing Helm install chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-11 11:01:38 INF running health checks chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-11 11:01:39 INF deploying component name=zarf-agent
+2026-12-11 11:01:40 INF pushing image name=ghcr.io/zarf-dev/zarf/agent:v1.1.0 count=1/1
+2026-12-11 11:01:41 INF done pushing images count=1 duration=1.7s
+2026-12-11 11:01:41 INF processing Helm chart name=zarf-agent source=Zarf-generated
+2026-12-11 11:01:41 INF performing Helm install chart=zarf-agent
+2026-12-11 11:01:48 INF running health checks chart=zarf-agent
+2026-12-11 11:01:48 INF init complete. To get credentials for Zarf deployed services run `zarf tools get-creds`
+exit=0
+=== deploy TAMPERED package (expect refusal)
+2026-12-11 11:01:48 ERR unable to load package: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit=1
+=== namespace httpd must not exist
+Error from server (NotFound): namespaces "httpd" not found
+exit=1
+=== deploy GOOD package, --verify=always
+  signed: true
+  versionRequirements:
+  - version: v0.71.0
+    reason: This package contains a bundle format signature which requires Zarf v0.71.0 or later
+  provenanceFiles:
+  - checksums.txt
+  - zarf.bundle.sig
+  aggregateChecksum: 389d481252147d94c5db15ff321d66fe9e1cf2c1d1245b999ebf31e81f79e12d
+components:
+- name: httpd-local
+  manifests:
+  - name: simple-httpd-deployment
+    namespace: httpd
+    files:
+    - httpd-deployment.yaml
+  images:
+  - name: httpd:alpine3.18
+2026-12-11 11:01:51 INF starting deploy package=release-proof
+2026-12-11 11:01:51 INF waiting for cluster connection
+2026-12-11 11:01:51 INF deploying component name=httpd-local
+2026-12-11 11:01:52 INF pushing image name=docker.io/library/httpd:alpine3.18 count=1/1
+2026-12-11 11:01:53 INF done pushing images count=1 duration=1.6s
+2026-12-11 11:01:53 INF processing Helm chart name=raw-release-proof-httpd-local-simple-httpd-deployment source=Zarf-generated
+2026-12-11 11:01:53 INF performing Helm install chart=raw-release-proof-httpd-local-simple-httpd-deployment
+2026-12-11 11:01:57 INF running health checks chart=raw-release-proof-httpd-local-simple-httpd-deployment
+exit=0
+=== wait for pods
+pod/httpd-deployment-7d94d697cf-5qsvb condition met
+pod/httpd-deployment-7d94d697cf-cj8qw condition met
+exit=0
+=== pods
+NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+httpd-deployment-7d94d697cf-5qsvb   1/1     Running   0          5s    10.244.0.12   airgap-control-plane   <none>           <none>
+httpd-deployment-7d94d697cf-cj8qw   1/1     Running   0          5s    10.244.0.11   airgap-control-plane   <none>           <none>
+exit=0
+=== zarf package list
+2026-12-11 11:01:58 INF waiting for cluster connection
+
+     Package       | Namespace Override | Version | Connectivity | Components                                                 
+     init          |                    | v1.1.0  | airgap       | [zarf-injector zarf-seed-registry zarf-registry zarf-agent]
+     release-proof |                    | 0.1.0   | airgap       | [httpd-local]                                              
+exit=0

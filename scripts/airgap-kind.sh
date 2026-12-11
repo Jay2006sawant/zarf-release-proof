@@ -31,7 +31,8 @@ sudo iptables -S OUTPUT | head -3; sudo iptables -S DOCKER-USER | head -3
 # Finding from run 48768033955: `timeout` cannot run a shell function (exit 127), so as_air is a real script.
 cat > "$W/as_air" <<'EOS'
 #!/usr/bin/env bash
-exec sudo -u airgap env HOME=/home/airgap KUBECONFIG=/home/airgap/kubeconfig bash -c "cd /home/airgap/kit && $1"
+# Finding from run 48768360543: with the runner environment passed through, Zarf looked for /home/runner/.config/helm/registry/config.json, could not read it and panicked at startup (nil pointer in newHelmCommand), even for `zarf package verify`. Start from an empty environment.
+exec sudo -u airgap env -i HOME=/home/airgap PATH=/usr/local/bin:/usr/bin:/bin KUBECONFIG=/home/airgap/kubeconfig bash -c "cd /home/airgap/kit && $1"
 EOS
 chmod +x "$W/as_air"; as_air() { "$W/as_air" "$1"; }
 step "PROOF: zarf user cannot reach ghcr.io" "$W/as_air" "curl -sS -m 8 -o /dev/null -w '%{http_code}' https://ghcr.io"
