@@ -13,3 +13,9 @@ I built a folder with the Zarf binary, the signed package, and the identity valu
 - Why `pull`, `publish` and `inspect sbom` continue with a warning instead of verifying.
 - Whether the package is public on ghcr.
 - Everything in the "not verified" list in FACT-SHEET.md.
+
+## Evidence and digests (v1.1.0)
+- Attachments are covered by checksums.txt, so editing one fails verification.
+- Index-digest pin packages all 7 platforms (124 MB); per-platform digest gives 18 MB.
+- A per-platform digest of the wrong architecture was accepted without a warning.
+See docs/RESULTS-evidence.md.
