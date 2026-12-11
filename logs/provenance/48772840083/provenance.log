@@ -1,0 +1,17 @@
+##### 1. gh attestation verify (correct repo)
+exit=0
+##### 2. wrong repo
+
+Error: HTTP 404: Not Found (https://api.github.com/repos/zarf-dev/zarf/attestations/sha256:dacb37ebd49976af8bb9b05bd53366214f9ce21dbdb9cd7049ed531cb447ccd1?per_page=30&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1)
+exit=1
+##### 3. tampered copy
+
+Error: HTTP 404: Not Found (https://api.github.com/repos/Jay2006sawant/zarf-release-proof/attestations/sha256:ef170d1f8163bc5a958c19086a58127e2506149b49b15145be2c416f047b62b3?per_page=30&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1)
+exit=1
+##### 4. does zarf mention attestations or provenance?
+no match in package verify help
+no match in package inspect help
+##### 5. zarf package verify on the attested, unsigned package
+[90m2026-12-11 11:25:29[0m [32mINF[0m [1mverifying package[0m [36msource=[0mdl/zarf-package-release-proof-amd64-0.1.0.tar.zst
+[90m2026-12-11 11:25:29[0m [31mERR[0m [1mpackage verification failed: signature verification failed: package is not signed - verification cannot be performed: no verification material available[0m
+exit=1
