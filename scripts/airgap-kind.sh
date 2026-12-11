@@ -28,18 +28,23 @@ SUBNET=$(docker network inspect kind -f '{{range .IPAM.Config}}{{.Subnet}} {{end
 sudo iptables -I OUTPUT 1 -m owner --uid-owner airgap ! -o lo -j DROP
 sudo iptables -I DOCKER-USER 1 -s "$SUBNET" ! -d "$SUBNET" -j DROP
 sudo iptables -S OUTPUT | head -3; sudo iptables -S DOCKER-USER | head -3
-as_air() { sudo -u airgap env HOME=/home/airgap KUBECONFIG=/home/airgap/kubeconfig bash -c "cd /home/airgap/kit && $*"; }
-step "PROOF: zarf user cannot reach ghcr.io" as_air "curl -sS -m 8 -o /dev/null -w '%{http_code}' https://ghcr.io"
-step "PROOF: zarf user cannot reach 1.1.1.1" as_air "curl -sS -m 8 -o /dev/null -w '%{http_code}' https://1.1.1.1"
+# Finding from run 48768033955: `timeout` cannot run a shell function (exit 127), so as_air is a real script.
+cat > "$W/as_air" <<'EOS'
+#!/usr/bin/env bash
+exec sudo -u airgap env HOME=/home/airgap KUBECONFIG=/home/airgap/kubeconfig bash -c "cd /home/airgap/kit && $1"
+EOS
+chmod +x "$W/as_air"; as_air() { "$W/as_air" "$1"; }
+step "PROOF: zarf user cannot reach ghcr.io" "$W/as_air" "curl -sS -m 8 -o /dev/null -w '%{http_code}' https://ghcr.io"
+step "PROOF: zarf user cannot reach 1.1.1.1" "$W/as_air" "curl -sS -m 8 -o /dev/null -w '%{http_code}' https://1.1.1.1"
 step "PROOF: kind node cannot reach the internet" docker exec airgap-control-plane bash -c "timeout 6 bash -c '</dev/tcp/1.1.1.1/443' && echo REACHED || echo BLOCKED"
-step "PROOF: zarf user still reaches the cluster API" as_air "./zarf tools kubectl get nodes"
+step "PROOF: zarf user still reaches the cluster API" "$W/as_air" "./zarf tools kubectl get nodes"
 
 echo; echo "##### PHASE 3: no network, local files only"
-step "verify init package (identity pinned, embedded trust root)" as_air "./zarf package verify ./$INIT --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER"
-TAILN=40 step "zarf init from local file, --verify=always" as_air "./zarf init ./$INIT --verify=always --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER --confirm"
-step "deploy TAMPERED package (expect refusal)" as_air "./zarf package deploy ./tampered-$PKG --verify=always --certificate-identity-regexp '$RE_PKG' --certificate-oidc-issuer $ISSUER --confirm"
+step "verify init package (identity pinned, embedded trust root)" "$W/as_air" "./zarf package verify ./$INIT --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER"
+TAILN=40 step "zarf init from local file, --verify=always" "$W/as_air" "./zarf init ./$INIT --verify=always --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER --confirm"
+step "deploy TAMPERED package (expect refusal)" "$W/as_air" "./zarf package deploy ./tampered-$PKG --verify=always --certificate-identity-regexp '$RE_PKG' --certificate-oidc-issuer $ISSUER --confirm"
 step "namespace httpd must not exist" kubectl --kubeconfig "$W/kubeconfig" get ns httpd
-step "deploy GOOD package, --verify=always" as_air "./zarf package deploy ./$PKG --verify=always --certificate-identity-regexp '$RE_PKG' --certificate-oidc-issuer $ISSUER --confirm"
+step "deploy GOOD package, --verify=always" "$W/as_air" "./zarf package deploy ./$PKG --verify=always --certificate-identity-regexp '$RE_PKG' --certificate-oidc-issuer $ISSUER --confirm"
 step "wait for pods" kubectl --kubeconfig "$W/kubeconfig" -n httpd wait --for=condition=Ready pod --all --timeout=180s
 step "pods" kubectl --kubeconfig "$W/kubeconfig" -n httpd get pods -o wide
-step "zarf package list" as_air "./zarf package list"
+step "zarf package list" "$W/as_air" "./zarf package list"
