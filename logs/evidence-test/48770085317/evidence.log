@@ -1,0 +1,186 @@
+v1.1.0
+##### resolve the image digest
+=== registry digest for httpd:alpine3.18
+sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab
+exit=0
+digest=sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab
+
+##### 1+2. attachments and a digest-pinned image (amd64)
+=== create
+2026-12-11 11:07:30 INF assembling package path=pkg-a
+2026-12-11 11:07:30 INF fetching info for images count=1 destination=/tmp/zarf-3357264667/images
+2026-12-11 11:07:31 INF pulling images count=1
+2026-12-11 11:07:31 INF saving image name=docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab size=124.81 MBs platforms=amd64,arm/v6,arm/v7,arm64/v8,386,ppc64le,s390x count=1/1
+2026-12-11 11:07:32 INF done pulling images count=1 duration=2.6s
+2026-12-11 11:07:32 INF composed components successfully
+2026-12-11 11:07:32 INF generating SBOM
+2026-12-11 11:07:32 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-amd64 count=1/7
+2026-12-11 11:07:34 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm-v6 count=2/7
+2026-12-11 11:07:36 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm-v7 count=3/7
+2026-12-11 11:07:38 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm64-v8 count=4/7
+2026-12-11 11:07:41 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-386 count=5/7
+2026-12-11 11:07:44 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-ppc64le count=6/7
+2026-12-11 11:07:47 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-s390x count=7/7
+2026-12-11 11:07:50 INF writing package to disk path=out-a/zarf-package-release-proof-evidence-amd64-0.1.0.tar.zst
+exit=0
+tarball=out-a/zarf-package-release-proof-evidence-amd64-0.1.0.tar.zst
+--- archive listing (top 40)
+attachments
+attachments/PACKAGE-README.md
+attachments/evidence.json
+checksums.txt
+components
+components/httpd-local.tar
+images
+images/blobs
+images/blobs/sha256
+images/blobs/sha256/01e15630e24d9d50420fd0a231a06bb1c53386eb106e96e3cfc24b29c5e67023
+images/blobs/sha256/07cb72b337d262fa1fff6d1bd9bda72e596e86b7038fe426b2ad3a3675f8c4d5
+images/blobs/sha256/14d07faecbdbcb7b86be4e78789605f3d91cfe0a390914a702cb529d06841c1f
+images/blobs/sha256/1a98dcda33666ee13fee1032c9954aa61ce540bb10bcea769838cba86f6264b7
+images/blobs/sha256/2387a44129d2147bd4e806bf369f3db92eb3ad3b6b8825c739db364b8baa4e26
+images/blobs/sha256/279f167ce048ad246312ba7bcd5b34680b5dd19c83ccf44563d06b8226ff476e
+images/blobs/sha256/280f22fc5ec8857c6b702b34a918614ccefb4c35df978ff1273b5e1871434d24
+images/blobs/sha256/2b7aeb58fdc6527b518bac87da06dec92de8ab7e1cb0f4636a0fc8f8e04cea5e
+images/blobs/sha256/2c03dbb20264f09924f9eab176da44e5421e74a78b09531d3c63448a7baa7c59
+images/blobs/sha256/2e689ab1b4249f9384b599a7bbfdb0019b9ca580370c00000707b82c1b66e3b5
+images/blobs/sha256/2ea477e1c0c3db3337ee1d7c659f8c465021a65c036998ed3fa3b667d4b30153
+images/blobs/sha256/312ba053a655aa3ea545cb4bf5c99437146e6e9f085f7d664da5ab46bf28312f
+images/blobs/sha256/3a96ca29c7fb133e78765557b2bf29a257467f679c43e4153ad05bcde8a1ce3d
+images/blobs/sha256/3b8f4cbe7c8850c0aa07f6f8f72d8368f90da412685b21f68b09f4fdbd999fb6
+images/blobs/sha256/422cdde541068ffa25e3300c978e85855b827c2a895b511c665cbd3e08bf8a7d
+images/blobs/sha256/4674533ebd8a01c502b8287773d2ca2aa86fba338b4749b99aeed968b84def09
+images/blobs/sha256/489db2792d7fc3ed75b6970b2e0e73f782bd5c0ed2462ddd683ae92cce04cdb6
+images/blobs/sha256/4966a8bd129b0a6adf93dc295a8fbe8f665d3194a684a5ce199c1c3596dbf3d9
+images/blobs/sha256/4a94b9d4505cdc149c88ee5e6bbfe937fd7b2e0b320367a4e736ca5b25a8a1d2
+images/blobs/sha256/4e13780adf2776477b14ef9c0f4f563f820a2fde166d472218037b979e84d31a
+images/blobs/sha256/55fcc30f46f5db69a30a14fe95f59eb29d02e773450c086cb26243210e0e972a
+images/blobs/sha256/565a45396e1cb20bc21207253e7ed66a61eb5cd64515332753694b337c196347
+images/blobs/sha256/59a03e592adf6864048a41f19e983302cff9360ccfbca7c219e69168334fd28b
+images/blobs/sha256/6aed2e08ea059684e8886dd812ddc6edb08c81b6ec334cf64a49a5f6da505354
+images/blobs/sha256/7c88e04ab37a8f2676012e75d01376210511907c832d6ea77933104ea7987401
+images/blobs/sha256/7fd46c601e1e844629c7983976f3f1536219332a07fdbb67a5a53c4bd3359dd5
+images/blobs/sha256/8578607df68970180abab0f0377d66762a94b14f11573f7bf68c31245d94b9a2
+images/blobs/sha256/85ae953f9e6740471d4e1440b27721679dc7a511e112eb73df467a4cde26e421
+images/blobs/sha256/8b1af7a4cb9d1742ccadb6f1c78e378738d2f903e84eeaa9d2f80994b49a2b52
+images/blobs/sha256/8d9732b41adee8d472d7fa85a1010a0834013064a7f51d9112cff18f522d23ed
+images/blobs/sha256/943da6460d511b5d5643b196ecc4627bd42bb51f9051a0a30bbb8a1600061cf6
+tar: stdout: write error
+=== inspect attachments --help
+Flags:
+  -h, --help                     help for documentation
+      --keys strings             Comma-separated list of documentation keys to extract (e.g., 'configuration,changelog')
+      --oci-concurrency int      Number of concurrent layer operations when pulling or pushing images or packages to/from OCI registries. (default 6)
+      --output string            Directory to extract documentation to (created under '<package-name>-documentation' subdirectory)
+      --source-tls-ca string     Path to a PEM-encoded CA bundle for the source Zarf package registry
+      --source-tls-cert string   Path to a PEM-encoded client certificate chain for the source Zarf package registry
+      --source-tls-key string    Path to a PEM-encoded client private key for the source Zarf package registry
+
+Verification Flags:
+      --certificate-identity string             Required identity claim in the signing certificate (keyless verify). Example: signer@example.com or https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main
+      --certificate-identity-regexp string      Regex variant of --certificate-identity
+      --certificate-oidc-issuer string          Required OIDC issuer claim in the signing certificate (keyless verify). Example: https://github.com/login/oauth or https://token.actions.githubusercontent.com
+      --certificate-oidc-issuer-regexp string   Regex variant of --certificate-oidc-issuer
+      --insecure-ignore-tlog                    Skip Rekor transparency log inclusion verification. Default true for air-gap. Auto-disabled when keyless identity flags are set (keyless signatures require Rekor inclusion proof to remain verifiable past certificate expiry). (default true)
+  -k, --key string                              Path to public key file for validating signed packages
+      --trusted-root string                     Path to a Sigstore TrustedRoot JSON. Falls back to the binary-embedded copy when omitted.
+      --use-signed-timestamps                   Verify RFC3161 signed timestamps in the bundle. Auto-enabled when the bundle contains TSA timestamp data. Use when signing was done with --tsa-server-url and Rekor was not used.
+      --verify verifyMode[=always]              Signature verification mode (always|if-possible|never). (default if-possible)
+
+Global Flags:
+  -a, --architecture string        Architecture for OCI images and Zarf packages
+      --cache string               Specify the location of the Zarf cache directory (default "~/.zarf-cache")
+      --features stringToString    Provide a comma-separated list of feature names to bools to enable or disable. Ex. --features "foo=true,bar=false,baz=true" (default [])
+      --insecure-skip-tls-verify   Skip checking server's certificate for validity. This flag should only be used if you have a specific reason and accept the reduced security posture.
+      --log-format string          Select a logging format. Defaults to 'console'. Valid options are: 'console', 'json', 'dev'. (default "console")
+  -l, --log-level string           Log level when running Zarf. Valid options are: error, warn, info, debug (default "info")
+      --no-color                   Disable terminal color codes in logging and stdout prints.
+      --plain-http                 Allow OCI registry connections over HTTP instead of HTTPS. This flag should only be used if you have a specific reason and accept the reduced security posture.
+      --tmpdir string              Specify the temporary directory to use for intermediate files
+exit=0
+=== inspect attachments
+2026-12-11 11:07:50 WRN package signature not verified; continuing reason=package is not signed - verification cannot be performed: no verification material available
+2026-12-11 11:07:50 INF attachments successfully extracted path=release-proof-evidence-documentation
+exit=0
+=== inspect images
+2026-12-11 11:07:51 WRN package signature not verified; continuing reason=package is not signed - verification cannot be performed: no verification material available
+- httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab
+exit=0
+--- images/index.json
+{"digest":"sha256:280f22fc5ec8857c6b702b34a918614ccefb4c35df978ff1273b5e1871434d24","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"386","os":"linux"}}
+{"digest":"sha256:565a45396e1cb20bc21207253e7ed66a61eb5cd64515332753694b337c196347","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"arm","os":"linux","variant":"v6"}}
+{"digest":"sha256:9926d2e1a82b13f28b6b9c720bb6947b34c8eabc943de113a3fbc8fabee82d94","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"amd64","os":"linux"}}
+{"digest":"sha256:a3133330106d61a2d2afc41766d538992a47f34135cf3bff95460b648765f77b","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"arm64","os":"linux","variant":"v8"}}
+{"digest":"sha256:a8de88bc477d79557ce56e2f31bb0149a213627328471ce405f17ffc49ee2da2","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"ppc64le","os":"linux"}}
+{"digest":"sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab","mediaType":"application/vnd.docker.distribution.manifest.list.v2+json","annotations":{"org.opencontainers.image.base.name":"docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab","org.opencontainers.image.ref.name":"docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab"},"platform":null}
+{"digest":"sha256:d6bf4ba1fcec84a82497f75a8c1521e149fdb3d9e70e8b86145a1b54315d487a","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"arm","os":"linux","variant":"v7"}}
+{"digest":"sha256:e8980a199660e2f2b329c3157e78a3c6ee2f21acdf0bf0d37586d5bdfd294be6","mediaType":"application/vnd.docker.distribution.manifest.v2+json","annotations":null,"platform":{"architecture":"s390x","os":"linux"}}
+
+##### signing the package and tampering with an attachment
+=== generate key
+? Private key password (empty for no password):  78***********************
+? Private key password again (empty for no password):  78***********************
+2026-12-11 11:07:51 INF Successfully generated key pair privateKeyPath=cosign.key publicKeyPath=cosign.pub
+exit=0
+=== sign
+2026-12-11 11:07:52 INF signing package with provided key
+Using payload from: /tmp/zarf-20784341/zarf.yaml
+Signing artifact...
+Wrote bundle to file /tmp/zarf-20784341/zarf.bundle.sig
+2026-12-11 11:07:52 INF package signed successfully
+2026-12-11 11:07:52 INF archiving signed package to local directory directory=./signed
+2026-12-11 11:07:52 INF writing package to disk path=signed/zarf-package-release-proof-evidence-amd64-0.1.0.tar.zst
+2026-12-11 11:07:52 INF package signed successfully path=signed/zarf-package-release-proof-evidence-amd64-0.1.0.tar.zst
+exit=0
+=== verify signed
+2026-12-11 11:07:52 INF verifying package source=./signed/zarf-package-release-proof-evidence-amd64-0.1.0.tar.zst
+Verified OK
+2026-12-11 11:07:53 INF checksum verification status=PASSED
+2026-12-11 11:07:53 INF signature verification status=PASSED
+2026-12-11 11:07:53 INF verification complete status=SUCCESS
+exit=0
+attachment inside archive: ./attachments/evidence.json
+=== verify package with TAMPERED evidence.json (expect fail)
+2026-12-11 11:07:53 INF verifying package source=./tampered-evidence.tar.zst
+2026-12-11 11:07:54 ERR package verification failed: expected sha256 of /tmp/zarf-1316816052/attachments/evidence.json to be b94ded8c0f6085d89e7d13f3a8fd9dcb8c78add51d8614ba71553450b02a8f37, found 14469a6749940905faa663cc02fe93e83ccc263be89d477b80d3bced0bc16a77
+exit=1
+
+##### 3. wrong digest
+=== create with a wrong digest (expect fail)
+2026-12-11 11:07:54 INF assembling package path=pkg-w
+2026-12-11 11:07:54 INF fetching info for images count=1 destination=/tmp/zarf-134865616/images
+2026-12-11 11:07:54 ERR failed to create package: unable to fetch registry image "docker.io/library/httpd:alpine3.18@sha256:0000000000000000000000000000000000000000000000000000000000000000": docker.io/library/httpd@sha256:0000000000000000000000000000000000000000000000000000000000000000: not found
+exit=1
+
+##### 4. arm64 package built on an amd64 runner
+=== create arm64
+2026-12-11 11:07:54 INF assembling package path=pkg-a
+2026-12-11 11:07:54 INF fetching info for images count=1 destination=/tmp/zarf-3145042173/images
+2026-12-11 11:07:55 INF pulling images count=1
+2026-12-11 11:07:55 INF saving image name=docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab size=124.81 MBs platforms=amd64,arm/v6,arm/v7,arm64/v8,386,ppc64le,s390x count=1/1
+2026-12-11 11:07:55 INF done pulling images count=1 duration=800ms
+2026-12-11 11:07:55 INF composed components successfully
+2026-12-11 11:07:55 INF generating SBOM
+2026-12-11 11:07:55 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-amd64 count=1/7
+2026-12-11 11:07:57 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm-v6 count=2/7
+2026-12-11 11:07:59 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm-v7 count=3/7
+2026-12-11 11:08:00 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-arm64-v8 count=4/7
+2026-12-11 11:08:02 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-386 count=5/7
+2026-12-11 11:08:04 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-ppc64le count=6/7
+2026-12-11 11:08:05 INF creating image SBOM reference=httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab-linux-s390x count=7/7
+2026-12-11 11:08:07 INF writing package to disk path=out-arm/zarf-package-release-proof-evidence-arm64-0.1.0.tar.zst
+exit=0
+total 121200
+-rw-r--r-- 1 runner runner 124105258 Dec 11 11:08 zarf-package-release-proof-evidence-arm64-0.1.0.tar.zst
+{"digest":"sha256:280f22fc5ec8857c6b702b34a918614ccefb4c35df978ff1273b5e1871434d24","annotations":null,"platform":{"architecture":"386","os":"linux"}}
+{"digest":"sha256:565a45396e1cb20bc21207253e7ed66a61eb5cd64515332753694b337c196347","annotations":null,"platform":{"architecture":"arm","os":"linux","variant":"v6"}}
+{"digest":"sha256:9926d2e1a82b13f28b6b9c720bb6947b34c8eabc943de113a3fbc8fabee82d94","annotations":null,"platform":{"architecture":"amd64","os":"linux"}}
+{"digest":"sha256:a3133330106d61a2d2afc41766d538992a47f34135cf3bff95460b648765f77b","annotations":null,"platform":{"architecture":"arm64","os":"linux","variant":"v8"}}
+{"digest":"sha256:a8de88bc477d79557ce56e2f31bb0149a213627328471ce405f17ffc49ee2da2","annotations":null,"platform":{"architecture":"ppc64le","os":"linux"}}
+{"digest":"sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab","annotations":{"org.opencontainers.image.base.name":"docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab","org.opencontainers.image.ref.name":"docker.io/library/httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab"},"platform":null}
+{"digest":"sha256:d6bf4ba1fcec84a82497f75a8c1521e149fdb3d9e70e8b86145a1b54315d487a","annotations":null,"platform":{"architecture":"arm","os":"linux","variant":"v7"}}
+{"digest":"sha256:e8980a199660e2f2b329c3157e78a3c6ee2f21acdf0bf0d37586d5bdfd294be6","annotations":null,"platform":{"architecture":"s390x","os":"linux"}}
+=== inspect images (arm64)
+2026-12-11 11:08:08 WRN package signature not verified; continuing reason=package is not signed - verification cannot be performed: no verification material available
+- httpd:alpine3.18@sha256:b0fc22603ede0b405bbb5ed6d87acae61ebab28d2aca894488b2b0ad6d3edfab
+exit=0
