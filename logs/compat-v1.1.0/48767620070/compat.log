@@ -1,0 +1,136 @@
+### zarf version
+v1.1.0
+### Part 1: key-based and tamper tests on this Zarf version
+=== create package
+exit=0
+tarball: zarf-package-release-proof-amd64-0.1.0.tar.zst
+=== generate key pair (password via pty)
+exit=0
+=== sign with key
+exit=0
+=== verify signed + correct key (expect pass)
+2026-12-11 10:51:34 INF checksum verification status=PASSED
+2026-12-11 10:51:34 INF signature verification status=PASSED
+2026-12-11 10:51:34 INF verification complete status=SUCCESS
+exit=0
+=== verify UNSIGNED original with key (expect fail)
+2026-12-11 10:51:34 ERR package verification failed: signature verification failed: verification material was provided but the package is not signed
+exit=1
+=== verify signed with NO key (record behavior)
+2026-12-11 10:51:34 ERR package verification failed: signature verification failed: package was signed with a key; provide --key to verify: no verification material available
+exit=1
+=== extract SBOM
+2026-12-11 10:51:35 WRN package signature not verified; continuing reason=package was signed with a key; provide --key to verify: no verification material available
+exit=0
+=== tamper A-file then verify (expect fail)
+2026-12-11 10:51:35 ERR package verification failed: expected sha256 of /tmp/zarf-490092298/images/oci-layout to be 18f0797eab35a4597c1e9624aa4f15fd91f6254e5538c1e0d193b2a95dd4acc6, found a7126271f8c3a0d8f3b781b9a1843ac075e80701d4d1e02efafacf4df2aaf304
+exit=1
+=== tamper B-zarfyaml then verify (expect fail)
+2026-12-11 10:51:35 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit=1
+=== tamper C-nobundle then verify (expect fail)
+2026-12-11 10:51:36 ERR package verification failed: signature verification failed: signature not found: neither bundle nor legacy signature exists
+exit=1
+| 4 | verify signed + correct key (expect pass) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 0 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>Verified OK<br>2026-12-11 10:51:34 INF checksum verification status=PASSED<br>2026-12-11 10:51:34 INF signature verification status=PASSED<br>2026-12-11 10:51:34 INF verification complete status=SUCCESS |
+| 5 | verify UNSIGNED original with key (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:34 ERR package verification failed: signature verification failed: verification material was provided but the package is not signed |
+| 6 | verify signed with NO key (record behavior) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst` | 1 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:34 ERR package verification failed: signature verification failed: package was signed with a key; provide --key to verify: no verification material available |
+| 7 | extract SBOM | `/home/runner/.zarf-cache/zarf package inspect sbom /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst --output ./sbom` | 0 | 2026-12-11 10:51:35 WRN package signature not verified; continuing reason=package was signed with a key; provide --key to verify: no verification material available<br>2026-12-11 10:51:35 INF SBOM successfully extracted path=/home/runner/work/zarf-release-proof/zarf-release-proof/work/sbom/release-proof |
+| 8 | tamper A-file then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-A-file/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:35 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-A-file/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:35 ERR package verification failed: expected sha256 of /tmp/zarf-490092298/images/oci-layout to be 18f0797eab35a4597c1e9624aa4f15fd91f6254e5538c1e0d193b2a95dd4acc6, found a7126271f8c3a0d8f3b781b9a1843ac075e80701d4d1e02efafacf4df2aaf304 |
+| 9 | tamper B-zarfyaml then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-B-zarfyaml/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:35 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-B-zarfyaml/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:35 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature |
+| 10 | tamper C-nobundle then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-C-nobundle/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:36 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-C-nobundle/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:36 ERR package verification failed: signature verification failed: signature not found: neither bundle nor legacy signature exists |
+| # | Test | Command | Exit | Output (first 12 lines) |
+|---|---|---|---|---|
+| 1 | create package | `/home/runner/.zarf-cache/zarf package create /home/runner/work/zarf-release-proof/zarf-release-proof/pkg --confirm` | 0 | 2026-12-11 10:51:30 INF assembling package path=/home/runner/work/zarf-release-proof/zarf-release-proof/pkg<br>2026-12-11 10:51:30 INF fetching info for images count=1 destination=/tmp/zarf-531212545/images<br>2026-12-11 10:51:31 INF pulling images count=1<br>2026-12-11 10:51:31 INF saving image name=docker.io/library/httpd:alpine3.18 size=18.28 MBs count=1/1<br>2026-12-11 10:51:31 INF done pulling images count=1 duration=600ms<br>2026-12-11 10:51:31 INF composed components successfully<br>2026-12-11 10:51:31 INF generating SBOM<br>2026-12-11 10:51:31 INF creating image SBOM reference=httpd:alpine3.18 count=1/1<br>2026-12-11 10:51:33 INF writing package to disk path=zarf-package-release-proof-amd64-0.1.0.tar.zst |
+| 2 | generate key pair (password via pty) | `timeout 90 python3 /home/runner/work/zarf-release-proof/zarf-release-proof/scripts/genkey.py /home/runner/.zarf-cache/zarf throwaway-test-password` | 0 | ? Private key password (empty for no password):  78***********************<br>? Private key password again (empty for no password):  78***********************<br>2026-12-11 10:51:34 INF Successfully generated key pair privateKeyPath=cosign.key publicKeyPath=cosign.pub |
+| 3 | sign with key | `/home/runner/.zarf-cache/zarf package sign /home/runner/work/zarf-release-proof/zarf-release-proof/work/zarf-package-release-proof-amd64-0.1.0.tar.zst --signing-key ./cosign.key --output ./signed --confirm` | 0 | 2026-12-11 10:51:34 INF signing package with provided key<br>Using payload from: /tmp/zarf-2509890117/zarf.yaml<br>Signing artifact...<br>Wrote bundle to file /tmp/zarf-2509890117/zarf.bundle.sig<br>2026-12-11 10:51:34 INF package signed successfully<br>2026-12-11 10:51:34 INF archiving signed package to local directory directory=./signed<br>2026-12-11 10:51:34 INF writing package to disk path=signed/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:34 INF package signed successfully path=signed/zarf-package-release-proof-amd64-0.1.0.tar.zst |
+| 4 | verify signed + correct key (expect pass) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 0 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>Verified OK<br>2026-12-11 10:51:34 INF checksum verification status=PASSED<br>2026-12-11 10:51:34 INF signature verification status=PASSED<br>2026-12-11 10:51:34 INF verification complete status=SUCCESS |
+| 5 | verify UNSIGNED original with key (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:34 ERR package verification failed: signature verification failed: verification material was provided but the package is not signed |
+| 6 | verify signed with NO key (record behavior) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst` | 1 | 2026-12-11 10:51:34 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:34 ERR package verification failed: signature verification failed: package was signed with a key; provide --key to verify: no verification material available |
+| 7 | extract SBOM | `/home/runner/.zarf-cache/zarf package inspect sbom /home/runner/work/zarf-release-proof/zarf-release-proof/work/signed/zarf-package-release-proof-amd64-0.1.0.tar.zst --output ./sbom` | 0 | 2026-12-11 10:51:35 WRN package signature not verified; continuing reason=package was signed with a key; provide --key to verify: no verification material available<br>2026-12-11 10:51:35 INF SBOM successfully extracted path=/home/runner/work/zarf-release-proof/zarf-release-proof/work/sbom/release-proof |
+| 8 | tamper A-file then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-A-file/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:35 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-A-file/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:35 ERR package verification failed: expected sha256 of /tmp/zarf-490092298/images/oci-layout to be 18f0797eab35a4597c1e9624aa4f15fd91f6254e5538c1e0d193b2a95dd4acc6, found a7126271f8c3a0d8f3b781b9a1843ac075e80701d4d1e02efafacf4df2aaf304 |
+| 9 | tamper B-zarfyaml then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-B-zarfyaml/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:35 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-B-zarfyaml/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:35 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature |
+| 10 | tamper C-nobundle then verify (expect fail) | `/home/runner/.zarf-cache/zarf package verify /home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-C-nobundle/zarf-package-release-proof-amd64-0.1.0.tar.zst --key ./cosign.pub` | 1 | 2026-12-11 10:51:36 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work/tamper-C-nobundle/zarf-package-release-proof-amd64-0.1.0.tar.zst<br>2026-12-11 10:51:36 ERR package verification failed: signature verification failed: signature not found: neither bundle nor legacy signature exists |
+
+### Part 2: default init package, verified as the docs say
+=== download-init help
+Downloads the init package for the current Zarf version into the specified directory
+
+Usage:
+  zarf tools download-init [flags]
+
+Flags:
+      --api-version string        Specify the init package API version (v1alpha1 or v1beta1). (default "v1beta1")
+  -h, --help                      help for download-init
+  -o, --output-directory string   Specify a directory to place the init package in.
+  -v, --version string            Specify version to download (defaults to current CLI version)
+
+Global Flags:
+  -a, --architecture string        Architecture for OCI images and Zarf packages
+      --cache string               Specify the location of the Zarf cache directory (default "~/.zarf-cache")
+      --features stringToString    Provide a comma-separated list of feature names to bools to enable or disable. Ex. --features "foo=true,bar=false,baz=true" (default [])
+      --insecure-skip-tls-verify   Skip checking server's certificate for validity. This flag should only be used if you have a specific reason and accept the reduced security posture.
+      --log-format string          Select a logging format. Defaults to 'console'. Valid options are: 'console', 'json', 'dev'. (default "console")
+  -l, --log-level string           Log level when running Zarf. Valid options are: error, warn, info, debug (default "info")
+      --no-color                   Disable terminal color codes in logging and stdout prints.
+      --plain-http                 Allow OCI registry connections over HTTP instead of HTTPS. This flag should only be used if you have a specific reason and accept the reduced security posture.
+      --tmpdir string              Specify the temporary directory to use for intermediate files
+exit=0
+=== download init package
+2026-12-11 10:51:38 INF pulling package name=ghcr.io/zarf-dev/packages/v1beta1/init:v1.1.0 size=421.06 MBs
+2026-12-11 10:51:41 INF finished pulling package layers duration=3s
+2026-12-11 10:51:41 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:51:41 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-init-amd64-v1.1.0.tar.zst
+2026-12-11 10:51:43 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-init-amd64-v1.1.0.tar.zst
+exit=0
+init file: /home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-init-amd64-v1.1.0.tar.zst
+=== inspect definition (apiVersion, build)
+apiVersion: zarf.dev/v1alpha1
+kind: ZarfInitConfig
+metadata:
+  name: init
+  description: Used to establish a new Zarf cluster
+  version: v1.1.0
+  architecture: amd64
+  aggregateChecksum: d9cc333f25805cc7334b4c288bbc3f35eb1097445ba1b1ef309963868ea2b2bd
+  allowNamespaceOverride: false
+build:
+  architecture: amd64
+  timestamp: Thu, 03 Dec 2026 23:10:57 +0000
+  version: v1.1.0
+  signed: true
+  versionRequirements:
+  - version: v0.65.0
+    reason: This package contains a chart without a version, which is only supported on v0.65.0+
+  - version: v0.78.0
+    reason: This package uses templatedValuesFiles which require v0.78.0+
+  - version: v0.88.0
+tar: zarf.yaml: Cannot write: Broken pipe
+tar: Exiting with failure status due to previous errors
+exit=0
+=== verify with the identity from the docs (release.yml)
+2026-12-11 10:51:44 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-init-amd64-v1.1.0.tar.zst
+2026-12-11 10:51:45 ERR package verification failed: signature verification failed: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value to match regex "^https://github.com/zarf-dev/zarf/\.github/workflows/release\.yml@refs/tags/.*$", got "https://github.com/zarf-dev/zarf/.github/workflows/publish-v1beta1-init-package.yml@refs/tags/v1.1.0"
+exit=1
+=== verify with publish-v1beta1-init-package.yml identity
+2026-12-11 10:51:45 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-init-amd64-v1.1.0.tar.zst
+Verified OK
+2026-12-11 10:51:46 INF checksum verification status=PASSED
+2026-12-11 10:51:46 INF signature verification status=PASSED
+2026-12-11 10:51:46 INF verification complete status=SUCCESS
+exit=0
+
+### Part 3: the v1.0.1 package from our earlier release, checked by this newer Zarf
+=== pull
+2026-12-11 10:51:47 INF pulling package name=ghcr.io/jay2006sawant/packages/release-proof:0.1.0 size=19.49 MBs
+2026-12-11 10:51:47 INF finished pulling package layers duration=300ms
+2026-12-11 10:51:47 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-11 10:51:47 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-package-release-proof-amd64-0.1.0.tar.zst
+2026-12-11 10:51:47 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-package-release-proof-amd64-0.1.0.tar.zst
+exit=0
+=== verify (pinned identity)
+2026-12-11 10:51:48 INF verifying package source=/home/runner/work/zarf-release-proof/zarf-release-proof/work-compat/zarf-package-release-proof-amd64-0.1.0.tar.zst
+Verified OK
+2026-12-11 10:51:48 INF checksum verification status=PASSED
+2026-12-11 10:51:48 INF signature verification status=PASSED
+2026-12-11 10:51:48 INF verification complete status=SUCCESS
+exit=0
