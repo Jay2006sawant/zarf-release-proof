@@ -27,7 +27,12 @@ run "create package" "$ZARF" package create "$ROOT/pkg" --confirm
 PKG=$(ls "$W"/zarf-package-*.tar.zst | head -n1); NAME=$(basename "$PKG"); echo "tarball: $NAME"
 
 # Finding from run 1: `zarf tools gen-key` prompts on a TTY and ignores COSIGN_PASSWORD. Run 2 hung with script(1). Use a pty driver with a timeout.
-run "generate key pair (password via pty)" timeout 90 python3 "$ROOT/scripts/genkey.py" "$ZARF" "$COSIGN_PASSWORD"
+# The pty driver sometimes waits forever for the terminal reply, so retry up to 3 times.
+for try in 1 2 3; do
+  rm -f cosign.key cosign.pub
+  run "generate key pair (password via pty), attempt $try" timeout 90 python3 "$ROOT/scripts/genkey.py" "$ZARF" "$COSIGN_PASSWORD"
+  [ -f cosign.key ] && break
+done
 [ -f cosign.key ] || { echo "FATAL: no key generated, stopping"; cat "$OUT"; exit 1; }
 ls -l cosign.key cosign.pub
 
