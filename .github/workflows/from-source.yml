@@ -1,0 +1,53 @@
+name: from-source
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/from-source.sh', 'pkg-podinfo/**', '.github/workflows/from-source.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Tools
+        run: which zstd || sudo apt-get install -y zstd
+      - name: Run
+        run: |
+          set -o pipefail
+          scripts/from-source.sh 2>&1 | tee from-source.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-from-source
+          path: from-source.log
+
+  report:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to commit logs back
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: log-from-source
+          path: logs-in
+      - name: Commit logs
+        run: |
+          d=logs/from-source/${{ github.run_id }}; mkdir -p "$d"; cp -r logs-in/. "$d"/
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add air-gap run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
