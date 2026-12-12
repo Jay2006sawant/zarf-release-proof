@@ -1,0 +1,112 @@
+v1.1.0
+##### 1. make the metadata
+Unable to find image 'ghcr.io/aquasecurity/trivy:latest' locally
+latest: Pulling from aquasecurity/trivy
+80797454ceb7: Pulling fs layer
+7b229517ed22: Pulling fs layer
+82ef52dae778: Pulling fs layer
+7bf7b88f0919: Pulling fs layer
+80797454ceb7: Download complete
+7b229517ed22: Download complete
+44136fa355b3: Already exists
+82ef52dae778: Download complete
+27bf9a932b2a: Download complete
+084a5154a399: Download complete
+7bf7b88f0919: Download complete
+7b229517ed22: Pull complete
+82ef52dae778: Pull complete
+80797454ceb7: Pull complete
+7bf7b88f0919: Pull complete
+Digest: sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+Status: Downloaded newer image for ghcr.io/aquasecurity/trivy:latest
+Version: 0.77.0
+HIGH/CRITICAL findings in the scan: 18
+first CVE in the scan: CVE-2024-6119
+{"@context":"https://openvex.dev/ns/v0.2.0","@id":"https://github.com/Jay2006sawant/vex/test","author":"Jay2006sawant","timestamp":"2026-12-12T12:03:26Z","version":1,"statements":[{"vulnerability":{"name":"CVE-2024-6119"},"products":[{"@id":"pkg:oci/httpd?repository_url=docker.io/library/httpd&tag=alpine3.18"}],"status":"under_investigation"}]}
+
+##### 2. create, sign, verify
+=== create
+2026-12-12 12:03:26 INF assembling package path=pkg-ok
+2026-12-12 12:03:26 INF fetching info for images count=1 destination=/tmp/zarf-4062136113/images
+2026-12-12 12:03:27 INF pulling images count=1
+2026-12-12 12:03:27 INF saving image name=docker.io/library/httpd:alpine3.18 size=18.28 MBs count=1/1
+2026-12-12 12:03:28 INF done pulling images count=1 duration=1.5s
+2026-12-12 12:03:28 INF composed components successfully
+2026-12-12 12:03:28 INF generating SBOM
+2026-12-12 12:03:28 INF creating image SBOM reference=httpd:alpine3.18 count=1/1
+2026-12-12 12:03:30 INF writing package to disk path=out-ok/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+exit=0
+tarball=out-ok/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+=== generate key
+? Private key password (empty for no password):  78***********************
+? Private key password again (empty for no password):  78***********************
+2026-12-12 12:03:30 INF Successfully generated key pair privateKeyPath=cosign.key publicKeyPath=cosign.pub
+exit=0
+=== sign
+2026-12-12 12:03:30 INF signing package with provided key
+Using payload from: /tmp/zarf-655572630/zarf.yaml
+Signing artifact...
+Wrote bundle to file /tmp/zarf-655572630/zarf.bundle.sig
+2026-12-12 12:03:31 INF package signed successfully
+2026-12-12 12:03:31 INF archiving signed package to local directory directory=./signed
+2026-12-12 12:03:31 INF writing package to disk path=signed/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+2026-12-12 12:03:31 INF package signed successfully path=signed/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+exit=0
+=== verify signed package (expect pass)
+2026-12-12 12:03:31 INF verifying package source=./signed/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+Verified OK
+2026-12-12 12:03:31 INF checksum verification status=PASSED
+2026-12-12 12:03:31 INF signature verification status=PASSED
+2026-12-12 12:03:31 INF verification complete status=SUCCESS
+exit=0
+
+##### 3. can a consumer read the metadata back, unchanged?
+2026-12-12 12:03:31 WRN package signature not verified; continuing reason=package was signed with a key; provide --key to verify: no verification material available
+2026-12-12 12:03:31 INF attachments successfully extracted path=release-proof-metadata-documentation
+extracted scan: got/release-proof-metadata-documentation/scan.json   extracted vex: got/release-proof-metadata-documentation/openvex.json
+scan.json: identical to the original
+openvex.json: identical to the original
+--- what a consumer can read with jq, no Zarf needed
+findings: 18
+vex: {"cve":"CVE-2024-6119","status":"under_investigation"}
+
+##### 4. does the signature cover the metadata?
+inside archive: ./attachments/scan.json
+=== verify with scan.json replaced by an empty result (expect fail)
+2026-12-12 12:03:31 INF verifying package source=./tampered-scan.tar.zst
+2026-12-12 12:03:31 ERR package verification failed: expected sha256 of /tmp/zarf-1722872455/attachments/scan.json to be 9cdf858ad1866c8bf5c0b48442e0b00877f8f53af641a9889231d44ad92156c1, found b9c6bb7cf39039335bea8ea732015a80fb8b04caa076db32dca196614bbd2a10
+exit=1
+inside archive: ./attachments/openvex.json
+=== verify with the VEX status changed to not_affected (expect fail)
+2026-12-12 12:03:32 INF verifying package source=./tampered-vex.tar.zst
+2026-12-12 12:03:32 ERR package verification failed: expected sha256 of /tmp/zarf-1357228816/attachments/openvex.json to be 3c4d7dea3770e4b25c321dcc3d982fa331c1318b7b03b4b9a791737fed158a80, found cabb2c5ee50d9a6c66e51176cf4e37e3cbef2c73ce1777bd7fdba7fa56227d71
+exit=1
+
+##### 5. does Zarf interpret the metadata?
+=== create with attachments that are not valid JSON (does Zarf care?)
+2026-12-12 12:03:32 INF assembling package path=pkg-bad
+2026-12-12 12:03:32 INF fetching info for images count=1 destination=/tmp/zarf-1770478288/images
+2026-12-12 12:03:33 INF pulling images count=1
+2026-12-12 12:03:33 INF saving image name=docker.io/library/httpd:alpine3.18 size=18.28 MBs count=1/1
+2026-12-12 12:03:33 INF done pulling images count=1 duration=1.5s
+2026-12-12 12:03:33 INF composed components successfully
+2026-12-12 12:03:33 INF generating SBOM
+2026-12-12 12:03:33 INF creating image SBOM reference=httpd:alpine3.18 count=1/1
+2026-12-12 12:03:35 INF writing package to disk path=out-bad/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+exit=0
+total 17968
+-rw-r--r-- 1 runner runner 18395436 Dec 12 12:03 zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+--- vex that claims not_affected for a CVE the scan found, signed and verified: would Zarf notice?
+=== create with a VEX that contradicts the scan
+2026-12-12 12:03:35 INF assembling package path=pkg-contra
+2026-12-12 12:03:35 INF fetching info for images count=1 destination=/tmp/zarf-3636151744/images
+2026-12-12 12:03:36 INF pulling images count=1
+2026-12-12 12:03:36 INF saving image name=docker.io/library/httpd:alpine3.18 size=18.28 MBs count=1/1
+2026-12-12 12:03:36 INF done pulling images count=1 duration=1.1s
+2026-12-12 12:03:36 INF composed components successfully
+2026-12-12 12:03:36 INF generating SBOM
+2026-12-12 12:03:36 INF creating image SBOM reference=httpd:alpine3.18 count=1/1
+2026-12-12 12:03:38 INF writing package to disk path=out-contra/zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
+exit=0
+total 17976
+-rw-r--r-- 1 runner runner 18405881 Dec 12 12:03 zarf-package-release-proof-metadata-amd64-0.1.0.tar.zst
