@@ -1,0 +1,5 @@
+[90m2026-12-12 12:15:41[0m [32mINF[0m [1mverifying package[0m [36msource=[0min/zarf-package-release-lab-binary-amd64-0.0.0-58cd8a8.tar.zst
+Verified OK
+[90m2026-12-12 12:15:41[0m [32mINF[0m [1mchecksum verification[0m [36mstatus=[0mPASSED
+[90m2026-12-12 12:15:41[0m [32mINF[0m [1msignature verification[0m [36mstatus=[0mPASSED
+[90m2026-12-12 12:15:41[0m [32mINF[0m [1mverification complete[0m [36mstatus=[0mSUCCESS

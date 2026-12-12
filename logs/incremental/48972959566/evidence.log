@@ -1,0 +1,22 @@
+[90m2026-12-12 12:15:22[0m [32mINF[0m [1massembling package[0m [36mpath=[0m.
+[90m2026-12-12 12:15:22[0m [32mINF[0m [1mcomposed components successfully[0m
+[90m2026-12-12 12:15:22[0m [32mINF[0m [1mgenerating SBOM[0m
+[90m2026-12-12 12:15:22[0m [32mINF[0m [1mcreating file SBOMs[0m [36mfile=[0m/tmp/zarf-3542211577/release-lab-binary/files/0/app [36mcount=[0m1/1
+[90m2026-12-12 12:15:23[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0mzarf-package-release-lab-binary-amd64-0.0.0-58cd8a8.tar.zst
+[90m2026-12-12 12:15:24[0m [32mINF[0m [1msigning package via Sigstore keyless flow[0m
+
+	The sigstore service, hosted by sigstore a Series of LF Projects, LLC, is provided pursuant to the Hosted Project Tools Terms of Use, available at https://lfprojects.org/policies/hosted-project-tools-terms-of-use/.
+	Note that if your submission includes personal data associated with this signed artifact, it will be part of an immutable record.
+	This may include the email address associated with the account with which you authenticate your contractual Agreement.
+	This information will be used for signing this artifact and will be stored in public transparency logs and cannot be removed later, and is subject to the Immutable Record notice at https://lfprojects.org/policies/hosted-project-tools-immutable-records/.
+
+By typing 'y', you attest that (1) you are not submitting the personal data of any other person; and (2) you understand and agree to the statement and the Agreement terms at the URLs listed above.
+Generating ephemeral keys...
+Using payload from: /tmp/zarf-2455958016/zarf.yaml
+Signing artifact...
+Wrote bundle to file /tmp/zarf-2455958016/zarf.bundle.sig
+[90m2026-12-12 12:15:26[0m [32mINF[0m [1mkeyless signed package[0m [36midentity=[0mhttps://github.com/Jay2006sawant/zarf-release-proof/.github/workflows/incremental-with-evidence.yml@refs/heads/main [36missuer=[0mhttps://token.actions.githubusercontent.com
+[90m2026-12-12 12:15:26[0m [32mINF[0m [1mpackage signed successfully[0m
+[90m2026-12-12 12:15:26[0m [32mINF[0m [1marchiving signed package to local directory[0m [36mdirectory=[0m./signed
+[90m2026-12-12 12:15:26[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0msigned/zarf-package-release-lab-binary-amd64-0.0.0-58cd8a8.tar.zst
+[90m2026-12-12 12:15:27[0m [32mINF[0m [1mpackage signed successfully[0m [36mpath=[0msigned/zarf-package-release-lab-binary-amd64-0.0.0-58cd8a8.tar.zst
