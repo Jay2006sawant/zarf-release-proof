@@ -35,8 +35,9 @@ Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA
 - With the Zarf user's network blocked, `zarf init` from a local init package and a deploy of the signed package both worked with `--verify=always`.
 
 ## Not verified / open
-- Multi-arch, image by digest, `--trusted-root` in the air-gap run.
+- Multi-arch deploys (digest pinning and one arm64 build were tested; see `docs/RESULTS-evidence.md`).
+- `--trusted-root` in the air-gap run.
 - Whether the Rekor transparency log is consulted during offline verification (not tested).
-- Whether the ghcr package is public (the pull in Part C used no registry login).
-- Whether Zarf consumes in-toto or SLSA provenance (unknown).
+- Whether the ghcr package is public: the Part C pull ran without a registry login and worked, but I have not checked the package settings.
+- Whether Zarf consumes in-toto or SLSA provenance: I found no mention in its verify and inspect help and `zarf package verify` did not use it (`docs/RESULTS-provenance.md`). Absence of evidence, not proof.
 - Upstream issue list was not checked for duplicates.
