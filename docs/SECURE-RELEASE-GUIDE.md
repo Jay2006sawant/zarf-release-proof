@@ -15,6 +15,25 @@ Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr.
 | 5 | Check build provenance as a separate step | `logs/provenance/`, `docs/RESULTS-provenance.md` |
 | 6 | Give offline consumers everything they need | `logs/partC/`, `logs/airgap/`, `docs/RESULTS-airgap.md` |
 
+## What a project publishes, and what a consumer runs
+
+**Publish, per version:**
+
+| Publish | Why | Evidence |
+|---|---|---|
+| A versioned Zarf package in an OCI registry (one tag per release) | A consumer can pull it by tag with no login | `logs/partC/`, `docs/RESULTS-partC.md` |
+| The signer identity and issuer, in the release notes | Zarf will not verify a keyless package without them | `docs/RESULTS-partC.md` |
+| The SBOM, inside the package | Zarf generates it at create time and it travels with the package | `docs/RESULTS-partA.md` |
+| Extra evidence as `attachments:` (v1beta1) | The file is covered by the signature (practice 3) | `docs/RESULTS-evidence.md` |
+
+**Consumer, per version:**
+
+1. Pull: `zarf package pull oci://<registry>/<path>:<tag>`
+2. Verify, naming who signed it: `zarf package verify <package> --certificate-identity-regexp '<identity>' --certificate-oidc-issuer https://token.actions.githubusercontent.com`
+3. Deploy: `zarf package deploy <package> --verify=always`
+
+I tested tag-based versions on ghcr. I did not test tag immutability, or what happens when a tag is re-pushed.
+
 ## 1. Sign in CI, keyless, and publish the signer identity
 
 **Do:** sign in one job that is the only job with `id-token: write`. Verify and publish in separate read-only jobs. Put the signer identity and the OIDC issuer in the release notes. Pin actions to full commit hashes.
