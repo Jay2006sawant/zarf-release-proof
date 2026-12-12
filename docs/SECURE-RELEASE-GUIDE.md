@@ -1,52 +1,90 @@
-# Secure release guide for Zarf packages (first draft)
+# Secure release guide for Zarf packages (draft)
 
-Status: a draft written from the tests in this repo, not a finished guide. Every step below was run; the file after each step names where. Anything I did not test is listed at the end.
+Status: a draft written from the tests in this repo, not a finished guide. Each practice below says what to do, why, how a consumer checks it, and which test or log supports it. Anything I did not test is in the last section.
 
 Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr.
 
-## 1. What a project publishes
+## The six practices
 
-| Publish | Why | Evidence |
+| # | Practice | Evidence |
 |---|---|---|
-| A versioned Zarf package in an OCI registry | A consumer can pull it by tag with no login | `logs/partC/`, `docs/RESULTS-partC.md` |
-| The signer identity and issuer, in the release notes | Zarf will not verify a keyless package without them | `docs/RESULTS-partC.md` |
-| The SBOM, inside the package | Zarf generates it at create time, and it travels with the package | `docs/RESULTS-partA.md` |
-| Extra evidence as `attachments:` (v1beta1) | The file is covered by the signature | `docs/RESULTS-evidence.md` |
+| 1 | Sign in CI, keyless, and publish the signer identity | `release.yml`, `logs/release/`, `docs/RESULTS-partC.md` |
+| 2 | Consumers verify before deploying, with `--verify=always` | `logs/deploy-kind/`, `docs/RESULTS-kind-and-incremental.md` |
+| 3 | Carry extra evidence inside the signed package | `logs/evidence-test/`, `docs/RESULTS-evidence.md` |
+| 4 | Know which digest you pin | `logs/evidence-test/`, `docs/RESULTS-evidence.md` |
+| 5 | Check build provenance as a separate step | `logs/provenance/`, `docs/RESULTS-provenance.md` |
+| 6 | Give offline consumers everything they need | `logs/partC/`, `logs/airgap/`, `docs/RESULTS-airgap.md` |
 
-## 2. How to sign in CI
+## 1. Sign in CI, keyless, and publish the signer identity
 
-- Sign keyless, in one job that is the only job with `id-token: write`. Verify and publish in separate read-only jobs. See `.github/workflows/release.yml`.
-- A key also works. Generating it in CI needed a terminal driver, because `zarf tools gen-key` asked for the password on a terminal and ignored `COSIGN_PASSWORD` (`scripts/genkey.py`).
-- Pin actions to full commit hashes. This is common practice; I did not measure its effect.
+**Do:** sign in one job that is the only job with `id-token: write`. Verify and publish in separate read-only jobs. Put the signer identity and the OIDC issuer in the release notes. Pin actions to full commit hashes.
 
-## 3. What the signature covers
+**Why:** keyless signing needs no stored secret. I generated a key in CI as well, but `zarf tools gen-key` asked for the password on a terminal and ignored `COSIGN_PASSWORD`, so that path needed a terminal driver (`scripts/genkey.py`). Zarf also refuses to verify a keyless package unless the consumer gives the identity and issuer, so the consumer must be told them. Pinning actions is common practice; I did not measure its effect.
 
-The signature covers `zarf.yaml`, which holds every file checksum. A changed file fails the checksum check. A changed `zarf.yaml` fails the signature check. A deleted signature fails with "neither bundle nor legacy signature exists". Messages are in the README.
+**Consumer checks:** `zarf package verify <package> --certificate-identity-regexp '<identity>' --certificate-oidc-issuer https://token.actions.githubusercontent.com`. A wrong identity fails and the message shows the expected and the actual identity.
 
-## 4. What a consumer runs
+**Evidence:** `.github/workflows/release.yml`, `logs/release/v0.1.0-48630396288`, `docs/RESULTS-partC.md`.
 
-1. Pull: `zarf package pull oci://<registry>/<path>:<tag>`
-2. Verify, naming who signed it:
-   `zarf package verify <package> --certificate-identity-regexp '<identity>' --certificate-oidc-issuer https://token.actions.githubusercontent.com`
-3. Deploy with `zarf package deploy <package> --verify=always` (written with an equals sign).
+## 2. Verify before deploying, with `--verify=always`
 
-`pull`, `publish` and `inspect sbom` print "package signature not verified; continuing" and carry on when no verification details are given. Only `deploy --verify=always` refused a tampered package (`docs/RESULTS-kind-and-incremental.md`).
+**Do:** tell consumers to deploy with `zarf package deploy <package> --verify=always`. Write it with an equals sign; `--verify always` failed with `accepts at most 1 arg(s), received 2`.
 
-## 5. Offline
+**Why:** `pull`, `publish` and `inspect sbom` print "package signature not verified; continuing" and carry on when no verification details are given. In my tests only `deploy --verify=always` refused a tampered package.
 
-Carry the Zarf binary, the package file and the identity values. Verification worked with no network using the trust root built into Zarf, and with a trust root file made by `zarf tools trusted-root create --with-default-services` (`docs/RESULTS-partC.md`, `docs/RESULTS-airgap.md`).
+**What the signature covers:** `zarf.yaml`, which holds every file checksum. A changed file fails the checksum check, a changed `zarf.yaml` fails the signature check, and a deleted signature fails with `neither bundle nor legacy signature exists`.
 
-## 6. Pinning images by digest
+**Consumer checks:** deploy a tampered package and expect exit 1 with `signature verification failed`. In my kind run the namespace did not exist afterwards. A good package printed `Verified OK` and two pods became Ready.
 
-An index digest made Zarf package all seven platforms (124 MB, seven SBOMs). A per-platform digest gave one platform (18 MB, one SBOM). An arm64 digest in an amd64 package was accepted without a warning. One image, one runner (`docs/RESULTS-evidence.md`).
+**Evidence:** `logs/deploy-kind/`, `docs/RESULTS-kind-and-incremental.md`, `docs/RESULTS-partA.md`.
 
-## 7. Other metadata
+## 3. Carry extra evidence inside the signed package
 
-- **SBOM:** generated by Zarf and carried in the package.
+**Do:** add evidence files under `attachments:` (v1beta1).
+
+**Why:** an attached file is covered by `checksums.txt`, which sits in the signed `zarf.yaml`, so it cannot be swapped without verification failing. Loose files next to the release have no such link.
+
+**Consumer checks:** edit the attached file and run verification; it fails.
+
+**Evidence:** `logs/evidence-test/`, `docs/RESULTS-evidence.md`.
+
+## 4. Know which digest you pin
+
+**Do:** when you pin an image by digest in `zarf.yaml`, decide whether you mean the index or one platform. `zarf tools registry digest <ref>` resolves a digest, and `zarf package inspect images` shows the reference as written.
+
+**Why:** for `httpd:alpine3.18`, the index digest made Zarf package all seven platforms (124 MB, seven SBOMs). The amd64 manifest digest gave 18.39 MB and one SBOM. An arm64 digest in a package labelled amd64 was accepted without a warning. A digest that does not exist failed at create time.
+
+**Consumer checks:** compare package size and SBOM count with what you expect.
+
+**Limits:** one image, one run on one runner, and I did not deploy the digest-pinned package to a cluster.
+
+**Evidence:** `logs/evidence-test/`, `docs/RESULTS-evidence.md`.
+
+## 5. Check build provenance as a separate step
+
+**Do:** attach GitHub build provenance to the package, and tell consumers to run `gh attestation verify` as well as Zarf's check.
+
+**Why:** `gh attestation verify` accepted the package for the right repository and failed for a wrong repository and for a tampered file. I found no mention of attestations in Zarf's verify and inspect help, and `zarf package verify` did not use it in my test. This is absence of evidence, not proof, so in my setup a consumer who wants both runs both.
+
+**Evidence:** `logs/provenance/48771744324`, `docs/RESULTS-provenance.md`.
+
+## 6. Give offline consumers everything they need
+
+**Do:** tell them to carry the Zarf binary, the package file, and the identity and issuer values.
+
+**Why:** verification worked with no network using the trust root built into Zarf, and with a trust root file made by `zarf tools trusted-root create --with-default-services`.
+
+**Consumer checks:** pull with no login, then verify inside a container with `--network none`.
+
+**Limits:** my air-gap run on a shared runner blocks one user and the cluster network, so it approximates a real air gap.
+
+**Evidence:** `logs/partC/48630752967`, `logs/airgap/`, `docs/RESULTS-partC.md`, `docs/RESULTS-airgap.md`.
+
+## Other metadata
+
+- **SBOM:** generated by Zarf at create time and carried in the package.
 - **Signature bundle:** carried in the package.
-- **GitHub build provenance:** `gh attestation verify` accepts it for the package. I found no mention of attestations in Zarf's verify and inspect help, and `zarf package verify` did not use it, so a consumer who wants it must run that check separately (`docs/RESULTS-provenance.md`).
 - **Scan results and vulnerability statements:** not tested.
 
-## 8. Not tested
+## Not tested
 
-A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, and whether the transparency log is consulted during offline verification.
+A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, scan results, and whether the transparency log is consulted during offline verification.
