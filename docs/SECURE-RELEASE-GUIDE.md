@@ -84,6 +84,8 @@ I tested tag-based versions on ghcr. I did not test tag immutability, or what ha
 
 **Why:** `gh attestation verify` accepted the package for the right repository and failed for a wrong repository and for a tampered file. I found no mention of attestations in Zarf's verify and inspect help, and `zarf package verify` did not use it in my test. This is absence of evidence, not proof, so in my setup a consumer who wants both runs both.
 
+**Portability:** a Zarf maintainer said in the project's Slack channel that package verification needs to be portable and embedded in the package itself. `gh attestation verify` is an external check that needs GitHub, so it does not meet that. Carrying provenance inside the package as an attachment is untested. One open problem: GitHub's attestation names the package digest, and adding it to the package changes that digest, so it would probably have to describe the inputs instead.
+
 **Evidence:** `logs/provenance/48771744324`, `docs/RESULTS-provenance.md`.
 
 ## 6. Give offline consumers everything they need
