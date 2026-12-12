@@ -10,6 +10,7 @@ Some runs failed while I was building the tests. The logs for the main failures 
 
 | Question | Answer in short | Details |
 |---|---|---|
+| What would a secure release guide say? | A first draft, built only from the tests below. | `docs/SECURE-RELEASE-GUIDE.md` |
 | Does Zarf catch a changed or unsigned package? | Yes. A changed file, a changed `zarf.yaml` and a missing signature each fail with a different message. | `docs/RESULTS-partA.md`, `scripts/part-a.sh` |
 | Can a release workflow sign keyless with a small trust surface? | Yes. Only the signing job gets the identity token. Verify and publish jobs are read-only. | `.github/workflows/release.yml`, `logs/release/` |
 | Can a consumer verify with no network? | Yes, with Zarf's built-in trust root or a trust root file made with `zarf tools trusted-root create`. | `docs/RESULTS-partC.md`, `scripts/part-c.sh` |
