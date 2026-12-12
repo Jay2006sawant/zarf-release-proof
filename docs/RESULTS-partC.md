@@ -17,4 +17,4 @@ Source: run 48630752967, `logs/partC/48630752967/part-c.log`. Package signed key
 
 Kit contents: `zarf` binary (205 MB), the signed tarball (18 MB), `trusted_root.json` (5.8 KB), `IDENTITY.txt`.
 
-Not tested: `zarf init` / deploy to a cluster, transparency-log (Rekor) checks beyond what `verify` does by default, multi-arch.
+Not tested in this run: transparency-log (Rekor) checks beyond what `verify` does by default, multi-arch. Deploying to a cluster and `zarf init` are covered in `docs/RESULTS-kind-and-incremental.md` and `docs/RESULTS-airgap.md`.

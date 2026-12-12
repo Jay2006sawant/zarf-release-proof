@@ -10,7 +10,7 @@ Some runs failed while I was building the tests. The logs for the main failures 
 
 | Question | Answer in short | Details |
 |---|---|---|
-| What would a secure release guide say? | A first draft, built only from the tests below. | `docs/SECURE-RELEASE-GUIDE.md` |
+| What would a secure release guide say? | A draft with six practices, built only from the tests in this repo. | `docs/SECURE-RELEASE-GUIDE.md` |
 | Does Zarf catch a changed or unsigned package? | Yes. A changed file, a changed `zarf.yaml` and a missing signature each fail with a different message. | `docs/RESULTS-partA.md`, `scripts/part-a.sh` |
 | Can a release workflow sign keyless with a small trust surface? | Yes. Only the signing job gets the identity token. Verify and publish jobs are read-only. | `.github/workflows/release.yml`, `logs/release/` |
 | Can a consumer verify with no network? | Yes, with Zarf's built-in trust root or a trust root file made with `zarf tools trusted-root create`. | `docs/RESULTS-partC.md`, `scripts/part-c.sh` |
@@ -18,9 +18,10 @@ Some runs failed while I was building the tests. The logs for the main failures 
 | Does the whole flow work with the network cut? | Yes, on an approximation (see limits). | `docs/RESULTS-airgap.md`, `scripts/airgap-kind.sh` |
 | Does it behave the same on Zarf v1.1.0? | Yes for signing. The v1beta1 init package is signed by a different workflow than the one in Zarf's docs. | `docs/RESULTS-v1.1.0.md`, `scripts/compat.sh` |
 | Is evidence carried in the package protected? | Yes. A file under `attachments:` is covered by the signature. | `docs/RESULTS-evidence.md`, `scripts/evidence-test.sh` |
+| Are a scan result and a VEX statement carried and protected? | Yes. Both come back byte-identical, and editing either fails verification. Zarf does not read or validate their content. | `docs/RESULTS-metadata.md`, `scripts/metadata-test.sh` |
 | What does pinning an image by digest do? | An index digest packages all 7 platforms (124 MB). A per-platform digest gives 18 MB. A digest for the wrong architecture was accepted without a warning. | `docs/RESULTS-evidence.md` |
 | Does Zarf use GitHub build provenance? | No. `gh attestation verify` works on the package, but Zarf does not read it. They are two separate checks. | `docs/RESULTS-provenance.md`, `scripts/provenance-test.sh` |
-| Can evidence be added to an existing pipeline step by step? | Yes. The same pipeline is built plain and with evidence steps added. | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
+| Can evidence be added to an existing pipeline without changing it? | Yes. The same pipeline is built plain and with evidence jobs added in one block; the build and release jobs are unchanged. Adding it in smaller stages is not shown. | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
 
 ## Consumer guide
 
@@ -67,8 +68,8 @@ These messages are copied from the logs.
 | `.github/workflows/` | one workflow per test, actions pinned to full commit hashes |
 | `docs/` | one results file per test |
 | `logs/` | logs committed by the workflows after each run |
-| `examples/incremental/` | the legacy pipeline example |
-| `FACT-SHEET.md`, `notes.md` | short fact list and working notes |
+| `examples/incremental/` | the plain pipeline example and the package template |
+| `FACT-SHEET.md` | run IDs and a short fact list |
 
 ## Limits
 
