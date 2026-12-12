@@ -1,0 +1,152 @@
+##### 1. build Zarf v1.1.0 from source
+Note: switching to '30c5765c119b269b5b334b9a6726d18defa2e707'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+commit: 30c5765c119b269b5b334b9a6726d18defa2e707
+module github.com/zarf-dev/zarf
+go 1.26.11
+go version go1.27.5 linux/amd64
+=== make build-cli-linux-amd
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X github.com/zarf-dev/zarf/src/config.CLIVersion=v1.1.0 -X k8s.io/component-base/version.gitVersion=v1.37.2 -X github.com/derailed/k9s/cmd.version=v0.51.0 -X github.com/google/go-containerregistry/cmd/crane/cmd.Version=v0.22.1 -X github.com/zarf-dev/zarf/src/cmd.syftVersion=v1.51.1 -X github.com/zarf-dev/zarf/src/cmd.archivesVersion=v0.1.5 -X helm.sh/helm/v4/internal/version.version=v4.3.0 -X k8s.io/component-base/version.gitCommit=30c5765c119b269b5b334b9a6726d18defa2e707 -X k8s.io/component-base/version.buildDate=2026-12-12T19:55:14Z" -o build/zarf .
+exit=0
+total 195924
+-rwxr-xr-x 1 runner runner 200622240 Dec 12 20:02 zarf
+binary: /home/runner/work/zarf-release-proof/zarf-release-proof/work-src/zarf-src/build/zarf
+=== zarf version (built from source)
+v1.1.0
+exit=0
+--- where the signing code lives
+src/pkg/packager/layout/layout.go
+src/pkg/packager/layout/package_test.go
+
+##### 2. cluster and init, using the source-built binary
+=== create kind cluster
+Creating cluster "src" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-src"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-src
+
+Thanks for using kind! 😊
+exit=0
+=== download the init package
+2026-12-12 20:03:21 INF pulling package name=ghcr.io/zarf-dev/packages/v1beta1/init:v1.1.0 size=421.06 MBs
+2026-12-12 20:03:26 INF package pull in progress name=ghcr.io/zarf-dev/packages/v1beta1/init:v1.1.0 complete=73.1% remaining=113.21 MBs
+2026-12-12 20:03:29 INF finished pulling package layers duration=7.8s
+2026-12-12 20:03:29 WRN package signature not verified; continuing reason=package was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+2026-12-12 20:03:29 INF writing package to disk path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-src/zarf-init-amd64-v1.1.0.tar.zst
+2026-12-12 20:03:30 INF package downloaded successful path=/home/runner/work/zarf-release-proof/zarf-release-proof/work-src/zarf-init-amd64-v1.1.0.tar.zst
+exit=0
+init=zarf-init-amd64-v1.1.0.tar.zst
+=== zarf init, --verify=always, pinned identity
+2026-12-12 20:03:31 INF deploying component name=zarf-injector
+2026-12-12 20:03:31 INF copying files count=1
+2026-12-12 20:03:31 INF loading file name={{ .Runtime.TempDir }}/zarf-injector
+2026-12-12 20:03:31 INF waiting for cluster connection
+2026-12-12 20:03:35 INF creating Zarf injector resources
+2026-12-12 20:03:35 INF adding archived binary configmaps of registry image to the cluster
+2026-12-12 20:03:48 INF deploying component name=zarf-seed-registry
+2026-12-12 20:03:48 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-12 20:03:48 INF performing Helm install chart=docker-registry
+2026-12-12 20:03:56 INF running health checks chart=docker-registry
+2026-12-12 20:04:02 INF deploying component name=zarf-registry
+2026-12-12 20:04:02 INF pushing image name=docker.io/library/registry:3.1.2 count=1/2
+2026-12-12 20:04:04 INF pushing image name=docker.io/alpine/socat:1.8.1.3 count=2/2
+2026-12-12 20:04:04 INF done pushing images count=2 duration=1.8s
+2026-12-12 20:04:04 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-12 20:04:04 INF performing Helm upgrade chart=docker-registry
+2026-12-12 20:04:07 INF running health checks chart=docker-registry
+2026-12-12 20:04:11 INF processing Helm chart name=raw-init-zarf-registry-registry-connect source=Zarf-generated
+2026-12-12 20:04:11 INF performing Helm install chart=raw-init-zarf-registry-registry-connect
+2026-12-12 20:04:11 INF running health checks chart=raw-init-zarf-registry-registry-connect
+2026-12-12 20:04:11 INF processing Helm chart name=raw-init-zarf-registry-kep-1755-registry-annotation source=Zarf-generated
+2026-12-12 20:04:11 INF performing Helm install chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-12 20:04:11 INF running health checks chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-12 20:04:12 INF deploying component name=zarf-agent
+2026-12-12 20:04:13 INF pushing image name=ghcr.io/zarf-dev/zarf/agent:v1.1.0 count=1/1
+2026-12-12 20:04:14 INF done pushing images count=1 duration=1.3s
+2026-12-12 20:04:14 INF processing Helm chart name=zarf-agent source=Zarf-generated
+2026-12-12 20:04:14 INF performing Helm install chart=zarf-agent
+2026-12-12 20:04:18 INF running health checks chart=zarf-agent
+2026-12-12 20:04:18 INF init complete. To get credentials for Zarf deployed services run `zarf tools get-creds`
+exit=0
+
+##### 3. package, sign and deploy a third-party app
+=== create podinfo package
+2026-12-12 20:04:18 WRN v1alpha1 packages are deprecated and do not have long-term support in Zarf v1.0; migrate to zarf.dev/v1beta1. See the migration guide: https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/ package=podinfo
+2026-12-12 20:04:18 INF assembling package path=/home/runner/work/zarf-release-proof/zarf-release-proof/pkg-podinfo
+2026-12-12 20:04:18 INF pulling Helm chart from OCI name=podinfo address=oci://ghcr.io/stefanprodan/charts/podinfo:6.7.1
+2026-12-12 20:04:19 INF fetching info for images count=1 destination=/tmp/zarf-1984349288/images
+2026-12-12 20:04:20 INF pulling images count=1
+2026-12-12 20:04:20 INF saving image name=ghcr.io/stefanprodan/podinfo:6.7.1 size=31.08 MBs count=1/1
+2026-12-12 20:04:21 INF done pulling images count=1 duration=1.7s
+2026-12-12 20:04:21 INF composed components successfully
+2026-12-12 20:04:21 INF generating SBOM
+2026-12-12 20:04:21 INF creating image SBOM reference=ghcr.io/stefanprodan/podinfo:6.7.1 count=1/1
+2026-12-12 20:04:23 INF writing package to disk path=out/zarf-package-podinfo-amd64-6.7.1.tar.zst
+exit=0
+tarball=out/zarf-package-podinfo-amd64-6.7.1.tar.zst
+-rw-r--r-- 1 runner runner 31126803 Dec 12 20:04 out/zarf-package-podinfo-amd64-6.7.1.tar.zst
+=== generate key
+? Private key password (empty for no password):  78
+genkey.py: timed out after 60s
+exit=124
+=== sign
+2026-12-12 20:05:24 WRN v1alpha1 packages are deprecated and do not have long-term support in Zarf v1.0; migrate to zarf.dev/v1beta1. package=podinfo
+2026-12-12 20:05:24 INF signing package with provided key
+2026-12-12 20:05:24 ERR failed to sign package: failed to sign package: getting keypair and token: getting signer: reading key: open cosign.key: no such file or directory
+exit=1
+=== verify signed package
+2026-12-12 20:05:24 INF verifying package source=./signed/zarf-package-podinfo-amd64-6.7.1.tar.zst
+2026-12-12 20:05:24 ERR package verification failed: opening "./signed/zarf-package-podinfo-amd64-6.7.1.tar.zst": open ./signed/zarf-package-podinfo-amd64-6.7.1.tar.zst: no such file or directory
+exit=1
+--- deploy flags for verification
+      --certificate-identity string             Required identity claim in the signing certificate (keyless verify). Example: signer@example.com or https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main
+      --certificate-identity-regexp string      Regex variant of --certificate-identity
+      --certificate-oidc-issuer string          Required OIDC issuer claim in the signing certificate (keyless verify). Example: https://github.com/login/oauth or https://token.actions.githubusercontent.com
+      --certificate-oidc-issuer-regexp string   Regex variant of --certificate-oidc-issuer
+  -k, --key string                              Path to public key file for validating signed packages
+      --verify verifyMode[=always]              Signature verification mode (always|if-possible|never). (default if-possible)
+=== deploy with --verify=always
+2026-12-12 20:05:24 ERR unable to load package: opening "./signed/zarf-package-podinfo-amd64-6.7.1.tar.zst": open ./signed/zarf-package-podinfo-amd64-6.7.1.tar.zst: no such file or directory
+exit=1
+=== rollout
+Error from server (NotFound): namespaces "podinfo" not found
+exit=1
+=== pods
+No resources found in podinfo namespace.
+exit=0
+--- ask the app itself
+
+=== zarf package list
+2026-12-12 20:05:32 INF waiting for cluster connection
+
+     Package | Namespace Override | Version | Connectivity | Components                                                 
+     init    |                    | v1.1.0  | airgap       | [zarf-injector zarf-seed-registry zarf-registry zarf-agent]
+exit=0
