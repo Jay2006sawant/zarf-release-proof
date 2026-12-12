@@ -34,7 +34,12 @@ TAILN=30 step "zarf init, --verify=always, pinned identity" "$ZARF" init "./$INI
 echo; echo "##### 3. package, sign and deploy a third-party app"
 step "create podinfo package" "$ZARF" package create "$ROOT/pkg-podinfo" --confirm --output out
 TAR=$(ls out/*.tar.zst | head -n1); echo "tarball=$TAR"; ls -l "$TAR"
-step "generate key" timeout 90 python3 "$ROOT/scripts/genkey.py" "$ZARF" "$COSIGN_PASSWORD"
+for try in 1 2 3; do
+  rm -f cosign.key cosign.pub
+  step "generate key, attempt $try" timeout 90 python3 "$ROOT/scripts/genkey.py" "$ZARF" "$COSIGN_PASSWORD"
+  [ -f cosign.key ] && break
+done
+[ -f cosign.key ] || { echo "FATAL: no key generated"; exit 1; }
 step "sign" "$ZARF" package sign "$TAR" --signing-key ./cosign.key --output ./signed --confirm
 SIGNED=./signed/$(basename "$TAR")
 step "verify signed package" "$ZARF" package verify "$SIGNED" --key ./cosign.pub
