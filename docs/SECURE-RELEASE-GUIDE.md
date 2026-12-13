@@ -47,6 +47,40 @@ This section turns the tests above into a checklist for a project that ships dep
 | Say which signer ref to trust | A keyless identity ends in the git ref that ran the workflow, so a consumer pins either `refs/heads/main` or a `refs/tags/...` pattern. | I only ran from `main`. A tag-triggered run was not tested. | none found |
 | Offline consumers | List what has to travel together: the package, the Zarf init package, the identity and issuer values, and the trust root if it is not the default (practice 6). | Yes (practice 6) | none found |
 
+### Example: release notes for the cert-manager package
+
+This is a template, filled in with values from run 49098730011 of [zarf-cert-manager-release](https://github.com/Jay2006sawant/zarf-cert-manager-release). That repository publishes a practice package, not a supported one, and it has no git tag release, so the notes below are what I would write, not notes I published. Each value in it comes from the committed logs.
+
+````
+## cert-manager v1.21.3 (Zarf package)
+
+Package:  ghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3
+Signed by: https://github.com/Jay2006sawant/zarf-cert-manager-release/.github/workflows/release.yml@refs/heads/main
+Issuer:    https://token.actions.githubusercontent.com
+
+Verify before you deploy:
+  zarf package verify <package> \
+    --certificate-identity "<Signed by, above>" \
+    --certificate-oidc-issuer "<Issuer, above>"
+  zarf package deploy <package> --verify=always ...   (the same two flags are needed)
+
+What is inside:
+  - cert-manager chart v1.21.3 and 5 images, each pinned by digest
+  - SBOMs for the images
+  - upstream-evidence (evidence.json): the digest of each image, and that upstream's cosign
+    signature (static key, no transparency log) and the chart's PGP signature passed
+    before packaging
+
+What was checked, and what was not:
+  - Checked in CI: upstream signatures, package signature, tampered package refused
+  - Checked on kind: deploy with --verify=always, a test Certificate issued
+  - Not checked: other Kubernetes distributions, upgrades, other platforms
+````
+
+How a consumer finds each piece: the package location is the OCI reference, the signer identity and issuer come from the notes, and the evidence is read from inside the package after the signature has been verified, so it is covered by the same signature. Offline, they also bring the init package for the same Zarf version (practice 6).
+
+What this example does not show: it has no git tag or GitHub Release, so a consumer cannot yet find the notes by version. Whether the notes can be generated from the package itself is untested.
+
 What I would still ask the mentors: which of these belong in guidance for a project that does not use Zarf at all, since the program says the guidance should work across release tooling.
 
 ## 1. Sign in CI, keyless, and publish the signer identity
