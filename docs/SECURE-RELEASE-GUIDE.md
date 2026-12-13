@@ -34,6 +34,21 @@ Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr.
 
 I tested tag-based versions on ghcr. I did not test tag immutability, or what happens when a tag is re-pushed.
 
+## How a project can structure its releases
+
+This section turns the tests above into a checklist for a project that ships deployable software. Each line says whether I tested it. The "related" column points at published guidance I read once on 13 Dec 2026; it is a reading of how they relate, not a claim that any of them is met.
+
+| Release step | What to do | Tested here? | Related published guidance |
+|---|---|---|---|
+| One identifier per release | One version, used for the git tag, the Zarf package version and the OCI tag, so a consumer can ask for exactly one release. | Tag-based OCI versions on ghcr, yes. Tag immutability and re-pushed tags, no. | OpenSSF Best Practices `version_unique`; `version_tags` and `version_semver` are only suggested |
+| Build and publish from CI | Build, sign and publish in a workflow, not from a laptop. Give the signing job the only `id-token: write`. | Yes (practice 1) | Scorecard "Packaging" and "Token Permissions" |
+| Say how to verify, in the release notes | Put the package location, the signer identity and issuer, and the exact `zarf package verify` command in the notes. | Verification with the identity: yes. Release notes themselves: no. | OpenSSF Best Practices `release_notes` and, at silver, `signed_releases` ("a documented process explaining to users how they can obtain the public signing keys and verify the signature(s)") |
+| Publish the evidence with the package | SBOM inside the package, extra evidence as `attachments:`, provenance as a separate check (practices 3 and 5). | Yes, with the limits in those practices | in-toto and SLSA describe formats for this kind of evidence; Zarf's attachments are plain files, not in-toto statements |
+| Say which signer ref to trust | A keyless identity ends in the git ref that ran the workflow, so a consumer pins either `refs/heads/main` or a `refs/tags/...` pattern. | I only ran from `main`. A tag-triggered run was not tested. | none found |
+| Offline consumers | List what has to travel together: the package, the Zarf init package, the identity and issuer values, and the trust root if it is not the default (practice 6). | Yes (practice 6) | none found |
+
+What I would still ask the mentors: which of these belong in guidance for a project that does not use Zarf at all, since the program says the guidance should work across release tooling.
+
 ## 1. Sign in CI, keyless, and publish the signer identity
 
 **Do:** sign in one job that is the only job with `id-token: write`. Verify and publish in separate read-only jobs. Put the signer identity and the OIDC issuer in the release notes. Pin actions to full commit hashes.
@@ -74,7 +89,9 @@ I tested tag-based versions on ghcr. I did not test tag immutability, or what ha
 
 **Consumer checks:** compare package size and SBOM count with what you expect.
 
-**Limits:** one image, one run on one runner, and I did not deploy the digest-pinned package to a cluster.
+**A second finding, from a real deployment.** When a package lists an image as `name:tag@digest`, Zarf v1.1.0 pushes it to the in-cluster registry by digest only: `ImageTransformHost` in `src/pkg/transform/image.go` rewrites an image reference that has a digest to the registry host plus the digest. If the Helm chart still asks for the tag, the pod cannot pull it. In the cert-manager example the pods stayed in `ImagePullBackOff`, and the registry answered `NAME_UNKNOWN` when asked for the image's tags. Giving the chart the same digests (cert-manager's `image.digest` values) fixed it, and the pods then ran `...@sha256:...` images. So: if you pin by digest in the package, make the workload ask for the digest too. Evidence, in the `zarf-cert-manager-release` repo: `logs/release/49096054032` (failure) and `logs/release/49098730011` (working).
+
+**Limits:** the `httpd` result is one image on one runner and was not deployed. The cert-manager result is one chart, one version and one runner, on kind only.
 
 **Evidence:** `logs/evidence-test/`, `docs/RESULTS-evidence.md`.
 
@@ -112,6 +129,19 @@ I tested tag-based versions on ghcr. I did not test tag immutability, or what ha
 
 Zarf accepted attachments that were not valid JSON and a VEX that contradicted the scan, so checking the content is the consumer's job. The VEX in my test is a format example with status `under_investigation`, not an analysis. Evidence: `logs/metadata-test/48971903873/`, `docs/RESULTS-metadata.md`.
 
+## How the six practices relate to published guidance
+
+I read each page below once on 13 Dec 2026. "Related" means the topic overlaps; it does not mean a practice meets a requirement, and I have not assessed any SLSA level.
+
+| Practice | Related published guidance | How it relates |
+|---|---|---|
+| 1. Sign in CI, keyless, publish the identity | [OpenSSF Best Practices criteria](https://www.bestpractices.dev/criteria): `signed_releases`; [OpenSSF Scorecard](https://scorecard.dev/): "Signed Releases" | Both ask whether releases are cryptographically signed. The criteria also ask for a documented way to verify. My practice publishes an identity and issuer in place of a public key. |
+| 2. Verify before deploying | [SLSA build track](https://slsa.dev/spec/v1.0/levels) | SLSA says consumers should know what provenance to expect and compare each artifact against it. My consumer check pins the signer identity, which is a check on the signature, not on provenance. |
+| 3. Evidence inside the signed package | [in-toto Statement](https://raw.githubusercontent.com/in-toto/attestation/main/spec/v1/statement.md) | An in-toto statement names its subject by digest and has a typed predicate. My attachments are plain files covered by Zarf's signature, so they are a simpler mechanism. Whether Zarf could carry in-toto statements is untested. |
+| 4. Know which digest you pin | [OpenSSF Scorecard](https://scorecard.dev/): "Pinned Dependencies" | Both are about pinning what you depend on. Mine is narrower: which digest (index or platform), and the digest-versus-tag finding above. |
+| 5. Check build provenance separately | [SLSA build track](https://slsa.dev/spec/v1.0/levels) | SLSA defines build provenance and levels L1 to L3. I checked GitHub's attestation with `gh attestation verify` and did not assess a level. |
+| 6. Offline consumers | none found | I did not find published guidance on what must travel together for an offline verification. That is Goal 3 in the program text. |
+
 ## Not tested
 
-A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, a VEX or scan tool reading the attachments, and whether the transparency log is consulted during offline verification.
+A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, a VEX or scan tool reading the attachments, whether the transparency log is consulted during offline verification, and a release triggered by a git tag.
