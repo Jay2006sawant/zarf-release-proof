@@ -141,13 +141,13 @@ What I would still ask the mentors: which of these belong in guidance for a proj
 
 ## 6. Give offline consumers everything they need
 
-**Do:** tell them to carry the Zarf binary, the package file, and the identity and issuer values.
+**Do:** tell them to carry the Zarf binary, the package file, and the identity and issuer values. To deploy (not only verify), they also need the Zarf init package for the same Zarf version, and the identity of the workflow that signed it. In the air-gap runs `zarf init` was run from a local init package with `--verify=always` and a pinned identity, and the package could not be deployed to the cluster without it.
 
 **Why:** verification worked with no network using the trust root built into Zarf, and with a trust root file made by `zarf tools trusted-root create --with-default-services`.
 
 **Consumer checks:** pull with no login, then verify inside a container with `--network none`.
 
-**Limits:** my air-gap run on a shared runner blocks one user and the cluster network, so it approximates a real air gap.
+**Limits:** my air-gap run on a shared runner blocks one user and the cluster network, so it approximates a real air gap. I also did not test finding the package from a project's release page or notes: in my runs the consumer was given its address.
 
 **Evidence:** `logs/partC/48630752967`, `logs/airgap/`, `docs/RESULTS-partC.md`, `docs/RESULTS-airgap.md`.
 
