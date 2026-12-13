@@ -21,7 +21,7 @@ Some runs failed while I was building the tests. The logs for the main failures 
 | Are a scan result and a VEX statement carried and protected? | Yes. Both come back byte-identical, and editing either fails verification. Zarf does not read or validate their content. | `docs/RESULTS-metadata.md`, `scripts/metadata-test.sh` |
 | What does pinning an image by digest do? | An index digest packages all 7 platforms (124 MB). A per-platform digest gives 18 MB. A digest for the wrong architecture was accepted without a warning. | `docs/RESULTS-evidence.md` |
 | Does Zarf use GitHub build provenance? | No. `gh attestation verify` works on the package, but Zarf does not read it. They are two separate checks. | `docs/RESULTS-provenance.md`, `scripts/provenance-test.sh` |
-| Can evidence be added to an existing pipeline without changing it? | Yes. The same pipeline is built plain and with evidence jobs added in one block; the build and release jobs are unchanged. Adding it in smaller stages is not shown. | `.github/workflows/incremental-*.yml`, `examples/incremental/` |
+| Can evidence be added to an existing pipeline without changing it? | Yes. The same pipeline is built plain and with evidence jobs added in one block; the build and release jobs are unchanged. The same pipeline is also added in three stages (sign, verify, evidence), each with its own run: `docs/RESULTS-staged.md`. | `.github/workflows/incremental-*.yml`, `.github/workflows/staged-*.yml`, `docs/RESULTS-staged.md` |
 
 ## Consumer guide
 
