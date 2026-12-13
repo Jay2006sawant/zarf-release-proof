@@ -1,0 +1,9 @@
+[90m2026-12-13 15:33:45[0m [32mINF[0m [1mverifying package[0m [36msource=[0min/zarf-package-release-lab-binary-amd64-0.0.0-6b70765.tar.zst
+Verified OK
+[90m2026-12-13 15:33:45[0m [32mINF[0m [1mchecksum verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 15:33:45[0m [32mINF[0m [1msignature verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 15:33:45[0m [32mINF[0m [1mverification complete[0m [36mstatus=[0mSUCCESS
+pinned identity exit=0
+[90m2026-12-13 15:33:45[0m [32mINF[0m [1mverifying package[0m [36msource=[0min/zarf-package-release-lab-binary-amd64-0.0.0-6b70765.tar.zst
+[90m2026-12-13 15:33:45[0m [31mERR[0m [1mpackage verification failed: signature verification failed: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/someone-else/other/.github/workflows/x.yml@refs/heads/main", got "https://github.com/Jay2006sawant/zarf-release-proof/.github/workflows/staged-3-evidence.yml@refs/heads/main"[0m
+wrong identity exit=1
