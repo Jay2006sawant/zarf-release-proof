@@ -2,7 +2,7 @@
 
 Status: a draft written from the tests in this repo, not a finished guide. Each practice below says what to do, why, how a consumer checks it, and which test or log supports it. Anything I did not test is in the last section.
 
-Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr.
+Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr. The cert-manager results (in a separate repo) are from v1.1.0 only.
 
 ## The six practices
 
@@ -11,7 +11,7 @@ Tested with Zarf v1.0.1 and v1.1.0 on GitHub Actions and ghcr.
 | 1 | Sign in CI, keyless, and publish the signer identity | `release.yml`, `logs/release/`, `docs/RESULTS-partC.md` |
 | 2 | Consumers verify before deploying, with `--verify=always` | `logs/deploy-kind/`, `docs/RESULTS-kind-and-incremental.md` |
 | 3 | Carry extra evidence inside the signed package | `logs/evidence-test/`, `docs/RESULTS-evidence.md` |
-| 4 | Know which digest you pin | `logs/evidence-test/`, `docs/RESULTS-evidence.md` |
+| 4 | Know which digest you pin | `logs/evidence-test/`, `docs/RESULTS-evidence.md`; cert-manager runs 49096054032 and 49098730011 in `zarf-cert-manager-release` |
 | 5 | Check build provenance as a separate step | `logs/provenance/`, `docs/RESULTS-provenance.md` |
 | 6 | Give offline consumers everything they need | `logs/partC/`, `logs/airgap/`, `docs/RESULTS-airgap.md` |
 
