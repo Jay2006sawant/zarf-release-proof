@@ -1,0 +1,19 @@
+# Stage 3: the same package plus two evidence files carried as attachments.
+# They are covered by the package signature. CI fills __VERSION__ and __SHA256__.
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: release-lab-binary
+  version: __VERSION__
+
+components:
+  - name: release-lab-binary
+    files:
+      - source: dist/app-linux-amd64
+        destination: /opt/release-lab/app
+        checksum: sha256:__SHA256__
+        executable: true
+
+attachments:
+  checksums: checksums.txt
+  build-info: build-info.json

@@ -1,0 +1,14 @@
+# Stages 1 and 2: wraps the pipeline's binary in a Zarf package. CI fills __VERSION__ and __SHA256__.
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: release-lab-binary
+  version: __VERSION__
+
+components:
+  - name: release-lab-binary
+    files:
+      - source: dist/app-linux-amd64
+        destination: /opt/release-lab/app
+        checksum: sha256:__SHA256__
+        executable: true

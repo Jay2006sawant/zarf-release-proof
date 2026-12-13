@@ -1,0 +1,159 @@
+# STAGE 3 of 3: the plain pipeline in incremental-legacy.yml (build + release, unchanged apart from the release name), plus the stage 2 jobs, with two evidence files (checksums.txt and build-info.json) carried inside the signed package and read back by zarf-verify.
+name: staged-3-evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/staged-3-evidence.yml', 'examples/incremental-staged/**']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.24"
+      - name: Build
+        run: |
+          mkdir -p dist
+          cd app && CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=${GITHUB_SHA::7}" -o ../dist/app-linux-amd64 .
+          cd ../dist && sha256sum app-linux-amd64 > checksums.txt
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dist
+          path: dist/*
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "staged3-${GITHUB_SHA::7}" dist/app-linux-amd64 dist/checksums.txt --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --prerelease --title "staged 3 ${GITHUB_SHA::7}" --notes "Plain pipeline output (stage 3 of the incremental example)."
+
+  # ---- ADDED IN STAGE 1: package the existing output and sign it ----
+  zarf-sign:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true      # must not break the existing release
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Wrap the existing output in a Zarf package and sign it
+        run: |
+          set -o pipefail
+          sha=$(sha256sum dist/app-linux-amd64 | cut -d' ' -f1)
+          sed -e "s/__VERSION__/0.0.0-${GITHUB_SHA::7}/" -e "s/__SHA256__/$sha/" examples/incremental-staged/zarf-evidence.yaml.tmpl > zarf.yaml
+          cp dist/checksums.txt checksums.txt
+          printf '{"commit":"%s","run_id":"%s","workflow":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_WORKFLOW_REF" "$GITHUB_REPOSITORY" > build-info.json
+          zarf package create . --confirm 2>&1 | tee sign.log
+          mkdir -p signed
+          zarf package sign zarf-package-*.tar.zst --keyless --confirm --output ./signed 2>&1 | tee -a sign.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: signed-package
+          path: signed/*.tar.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-sign
+          path: sign.log
+
+  # ---- ADDED IN STAGE 2: a read-only job that verifies as a consumer would ----
+  zarf-verify:
+    needs: zarf-sign
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    permissions:
+      contents: read             # consumer view: no id-token, no write
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: v1.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: in
+      - name: Verify with the pinned identity, then with a wrong one
+        env:
+          IDENTITY: https://github.com/${{ github.repository }}/.github/workflows/staged-3-evidence.yml@refs/heads/main
+          ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          pkg=$(ls in/zarf-package-*.tar.zst)
+          echo "=== pinned identity (expect pass)"
+          zarf package verify "$pkg" --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" 2>&1 | tee verify.log; ok=${PIPESTATUS[0]}
+          echo "pinned identity exit=$ok" | tee -a verify.log
+          echo "=== wrong identity (expect refusal)"
+          zarf package verify "$pkg" --certificate-identity "https://github.com/someone-else/other/.github/workflows/x.yml@refs/heads/main" --certificate-oidc-issuer "$ISSUER" 2>&1 | tee -a verify.log; bad=${PIPESTATUS[0]}
+          echo "wrong identity exit=$bad" | tee -a verify.log
+          [ "$ok" = 0 ] && [ "$bad" != 0 ]
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Read the evidence back and compare it with what the pipeline produced
+        run: |
+          set -o pipefail
+          pkg=$(realpath in/zarf-package-*.tar.zst)
+          mkdir got && cd got && zarf package inspect attachments "$pkg" 2>&1 </dev/null | tee ../verify-attachments.log; cd ..
+          f=$(find got -name checksums.txt | head -n1)
+          echo "extracted checksums.txt: ${f:-none}" | tee -a verify-attachments.log
+          cmp dist/checksums.txt "$f" && echo "checksums.txt: identical to the pipeline's file" | tee -a verify-attachments.log
+          b=$(find got -name build-info.json | head -n1)
+          echo "extracted build-info.json: ${b:-none}" | tee -a verify-attachments.log
+          cat "$b" | tee -a verify-attachments.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-verify-attachments
+          path: verify-attachments.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-verify
+          path: verify.log
+
+  report:
+    needs: [build, release, zarf-sign, zarf-verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: log-*
+          path: logs-in
+          merge-multiple: true
+        continue-on-error: true
+      - name: Commit logs
+        run: |
+          d=logs/staged-3/${{ github.run_id }}; mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
+          printf 'build=%s release=%s sign=%s verify=%s\n' "${{ needs.build.result }}" "${{ needs.release.result }}" "${{ needs.zarf-sign.result }}" "${{ needs.zarf-verify.result }}" > "$d/job-results.txt"
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add staged-3 run ${{ github.run_id }} logs [skip ci]" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
