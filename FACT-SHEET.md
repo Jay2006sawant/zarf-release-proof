@@ -16,8 +16,12 @@ Repo: https://github.com/Jay2006sawant/zarf-release-proof
 | Zarf v1.1.0 re-run and init package check | 48767620070 | same results; docs identity fails on the default init package, another identity passes |
 | Air-gap deploy, attempts 1 and 2 | 48768033955, 48768360543 | my script bug; Zarf panic from a leaked environment |
 | Air-gap deploy on kind | 48768715947 | passed: verify, init and deploy with the Zarf user's network cut; tampered package refused |
+| Attachments and digest tests | 48770085317, 48770314882 | results in `docs/RESULTS-evidence.md` |
+| Build provenance test | 48772840083 | results in `docs/RESULTS-provenance.md` |
+| Scan result and VEX test | 48971903873 | results in `docs/RESULTS-metadata.md` |
+| Three-stage incremental example | 49128358595, 49128358617, 49128358556 | all jobs passed in each (`logs/staged-*/*/job-results.txt`); `docs/RESULTS-staged.md` |
 
-Logs: `logs/partA/`, `logs/release/`, `logs/partC/`. Tables: `docs/RESULTS-partA.md`, `docs/RESULTS-partC.md`.
+Logs: `logs/partA/`, `logs/release/`, `logs/partC/`, `logs/deploy-kind/`, `logs/airgap/`, `logs/evidence-test/`, `logs/provenance/`, `logs/metadata-test/`, `logs/incremental/`, `logs/staged-1/`, `logs/staged-2/`, `logs/staged-3/`. Tables: `docs/RESULTS-partA.md`, `docs/RESULTS-partC.md`.
 
 ## What I found
 - `zarf tools gen-key` reads its password from a terminal; `COSIGN_PASSWORD` did not help it (run 48626576375).

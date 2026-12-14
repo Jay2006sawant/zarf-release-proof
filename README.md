@@ -4,7 +4,7 @@ I used [Zarf](https://github.com/zarf-dev/zarf) the way a package consumer would
 
 Zarf versions used: v1.0.1 for the first tests, v1.1.0 for the later ones. The version for each test is in its results file.
 
-Some runs failed while I was building the tests. The logs for the main failures are kept and explained in the results files. A few repeat runs of the same test were removed from the history.
+Some runs failed while I was building the tests. The logs for the main failures are kept and explained in the results files. A few repeat runs of the same test were removed from the history. The commit history was later squashed into topic commits; each message lists the run IDs whose logs it adds. A from-source experiment (building Zarf from source and deploying podinfo) was removed together with its logs.
 
 ## What I tested
 
@@ -40,7 +40,7 @@ These commands ran in `logs/partC/48630752967`. You need the Zarf binary.
    Success prints `checksum verification status=PASSED` and `signature verification status=PASSED`.
 3. Deploy only after verifying. Write the flag as `--verify=always`; with a space Zarf reads `always` as an extra argument.
 4. Extract the SBOM with `zarf package inspect sbom <package> --output ./sbom`. This command does not verify the signature. Verify first.
-5. Offline: carry the Zarf binary, the package file and the identity values. Verification worked with no network.
+5. Offline: carry the Zarf binary, the package file and the identity values. Verification worked with no network. To deploy as well as verify, also carry the Zarf init package for the same Zarf version and the identity of the workflow that signed it (`docs/RESULTS-airgap.md`).
 
 Note: `package pull`, `package publish` and `package inspect sbom` print `package signature not verified; continuing` when you give them no verification details. They do not stop.
 
@@ -69,7 +69,12 @@ These messages are copied from the logs.
 | `docs/` | one results file per test |
 | `logs/` | logs committed by the workflows after each run |
 | `examples/incremental/` | the plain pipeline example and the package template |
+| `examples/incremental-staged/` | package templates for the three-stage example (`staged-1-sign`, `staged-2-verify`, `staged-3-evidence`) |
 | `FACT-SHEET.md` | run IDs and a short fact list |
+
+## Related repository
+
+- [zarf-cert-manager-release](https://github.com/Jay2006sawant/zarf-cert-manager-release): packages cert-manager v1.21.3 (its chart and 5 images) with Zarf. CI checks upstream's own signatures first, signs the package keylessly, then a kind job and an air-gap job deploy it with `--verify=always`.
 
 ## Limits
 
