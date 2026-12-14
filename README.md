@@ -22,6 +22,7 @@ Some runs failed while I was building the tests. The logs for the main failures 
 | What does pinning an image by digest do? | An index digest packages all 7 platforms (124 MB). A per-platform digest gives 18 MB. A digest for the wrong architecture was accepted without a warning. | `docs/RESULTS-evidence.md` |
 | Does Zarf use GitHub build provenance? | No. `gh attestation verify` works on the package, but Zarf does not read it. They are two separate checks. | `docs/RESULTS-provenance.md`, `scripts/provenance-test.sh` |
 | Can evidence be added to an existing pipeline without changing it? | Yes. The same pipeline is built plain and with evidence jobs added in one block; the build and release jobs are unchanged. The same pipeline is also added in three stages (sign, verify, evidence), each with its own run: `docs/RESULTS-staged.md`. | `.github/workflows/incremental-*.yml`, `.github/workflows/staged-*.yml`, `docs/RESULTS-staged.md` |
+| Is the signature on an image index also on the amd64 image a package keeps? | No, for all 7 images checked (5 cert-manager, Zarf agent, podinfo). `cosign verify` passes at the index digest and finds no signature at the amd64 digest. Signed at the index, not at the platform image. | `scripts/registry-evidence.sh`, `docs/RESULTS-registry.md`, `logs/registry/` |
 
 ## Consumer guide
 
