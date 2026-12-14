@@ -4,7 +4,9 @@
 # Read-only: anonymous reads of public images. Writes out/registry-evidence.tsv.
 # Needs: zarf, cosign, jq, curl.
 set -uo pipefail
-. "$(dirname "$0")/lib.sh"
+FAILED=0
+strip() { sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g'; }
+finish() { echo; if [ $FAILED -ne 0 ]; then echo "RESULT: at least one image could not be read"; exit 1; fi; echo "RESULT: every image was read; the table above is the result"; }
 VERSION="${VERSION:-v1.21.3}"
 KEY_URL=https://cert-manager.io/public-keys/cert-manager-pubkey-2021-09-20.pem
 rm -rf out && mkdir -p out && cd out
