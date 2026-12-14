@@ -178,4 +178,4 @@ I read each page below once on 13 Dec 2026. "Related" means the topic overlaps; 
 
 ## Not tested
 
-A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, a VEX or scan tool reading the attachments, whether the transparency log is consulted during offline verification, and a release triggered by a git tag.
+A real project's pipeline, a machine truly cut off from the network, registries other than ghcr, multi-component packages beyond the demos, a VEX or scan tool reading the attachments, whether the transparency log is consulted during offline verification, and a release triggered by a git tag. Also not tested: whether signatures and SBOMs stored in a registry for an image index also cover the single-platform digest a package keeps, and how a consumer finds image evidence through the OCI Referrers API or the referrers-tag fallback. ZEP-0050 in zarf-dev/proposals describes SBOM retrieval and publication through referrers; I have read it but did not test it. A later proposal on index evidence is not yet read.
